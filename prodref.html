@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Product Reference Related Styles Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+      :root {
+        --nav: #102a43;
+        --blue: #1769e0;
+        --pale: #eef5ff;
+        --line: #dbe4ef;
+        --text: #172b4d;
+        --muted: #6b7c93;
+        --ok: #12805c;
+        --bg: #f5f7fb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Segoe UI,
+          Arial,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      header {
+        height: 64px;
+        background: var(--nav);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        box-shadow: 0 2px 8px #0002;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .brand span {
+        color: #6fb1ff;
+      }
+      .user {
+        font-size: 13px;
+        opacity: 0.9;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 64px);
+      }
+      aside {
+        background: #fff;
+        border-right: 1px solid var(--line);
+        padding: 20px 16px;
+      }
+      .side-title {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin: 8px;
+      }
+      .search,
+      input,
+      select {
+        width: 100%;
+        border: 1px solid #cbd6e2;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fff;
+      }
+      .style-list {
+        margin-top: 16px;
+        max-height: calc(100vh - 215px);
+        overflow: auto;
+      }
+      .style-card {
+        padding: 11px 12px;
+        border-radius: 8px;
+        margin: 4px 0;
+        cursor: pointer;
+      }
+      .style-card:hover {
+        background: #f2f6fb;
+      }
+      .style-card.active {
+        background: var(--pale);
+        color: #0a55be;
+        font-weight: 700;
+      }
+      .style-card small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      main {
+        padding: 24px 30px;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 2px 10px #2030400a;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      .connect-grid {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 10px;
+      }
+      .btn {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .primary {
+        background: var(--blue);
+        color: #fff;
+      }
+      .secondary {
+        background: #eaf1fb;
+        color: #164c8c;
+      }
+      .ghost {
+        background: #fff;
+        border: 1px solid #cbd6e2;
+        color: #344563;
+      }
+      .status {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 9px;
+      }
+      .work-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .work-head h1 {
+        margin: 6px 0 3px;
+        font-size: 25px;
+      }
+      .badges {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .badge {
+        background: #f1f5f9;
+        border: 1px solid #dce4ec;
+        border-radius: 999px;
+        padding: 7px 11px;
+        font-size: 13px;
+      }
+      .badge b {
+        margin-left: 5px;
+      }
+      .add-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        min-width: 360px;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--line);
+        margin-top: 22px;
+      }
+      .tab {
+        padding: 12px 15px;
+        color: var(--muted);
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+      }
+      .tab.active {
+        color: var(--blue);
+        border-bottom-color: var(--blue);
+      }
+      .tab-pane {
+        padding-top: 18px;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 12px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .pastebox {
+        border: 1px dashed #9db3ca;
+        background: #f9fbfe;
+        border-radius: 9px;
+        padding: 12px;
+        min-height: 50px;
+        margin: 10px 0 14px;
+        outline: none;
+        color: #5d6b7a;
+      }
+      .pastebox.drag { border-color: var(--blue); background: #e6f0ff; border-style: solid; }
+      .pastebox:focus {
+        border-color: var(--blue);
+        background: #f3f8ff;
+      }
+      .table-wrap {
+        overflow: auto;
+        max-height: 50vh;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        background: #fff;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e6ebf1;
+        border-right: 1px solid #edf1f4;
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: #f0f4f8;
+        color: #42526e;
+        font-weight: 700;
+      }
+      td[contenteditable="true"]:focus {
+        outline: 2px solid #7fb3ff;
+        outline-offset: -2px;
+        background: #f9fcff;
+      }
+      .empty {
+        text-align: center;
+        padding: 48px;
+        color: var(--muted);
+      }
+      .notice {
+        display: none;
+        background: #fff8df;
+        border: 1px solid #f0d67a;
+        color: #6b5313;
+        padding: 11px 14px;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+      .count {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          display: none;
+        }
+        .connect-grid,
+        .add-row {
+          grid-template-columns: 1fr;
+          min-width: 0;
+        }
+        .work-head {
+          display: block;
+        }
+        .add-row {
+          margin-top: 18px;
+        }
+      }
+    
+      .layout{display:block;min-height:0}
+      main{max-width:1180px;margin:0 auto;padding:24px 30px}
+      .landing{max-width:760px;margin:9vh auto 0}
+      .landing h1{margin:0 0 6px;font-size:24px}
+      .linkbtn{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:12px;margin-top:10px;text-decoration:underline}
+      .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
+      .info-card{background:#f9fbfe;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+      .info-card .k{font-size:12px;color:var(--muted)}
+      .info-card .v{font-size:18px;font-weight:700;margin-top:4px;word-break:break-word}
+      .info-card ul{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+      .info-card li.ok{color:var(--ok)}
+      .info-card li.no{color:#b42318}
+      .row-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 12px}
+      .row-actions input,.row-actions select{width:auto;min-width:200px}
+      .row-actions .grow{flex:1}
+      .btn:disabled{opacity:.45;cursor:not-allowed}
+      tbody tr.sel{background:var(--pale)}
+      tbody tr{cursor:pointer}
+      tbody tr:hover{background:#f6f9fd}
+      td input,td select{padding:6px 8px;min-width:120px;font-size:13px}
+      .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+      .st-Not\ Started{background:#eef1f5;color:#52606d}
+      .st-In\ Progress{background:#e3eeff;color:#0a55be}
+      .st-Completed{background:#dff5ea;color:#12805c}
+      .st-On\ Hold{background:#fff1d6;color:#8a5a00}
+      .sheet-yes{color:var(--ok);font-weight:700}
+      .sheet-no{color:#b42318;font-weight:700}
+      .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#102a43;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;box-shadow:0 6px 20px #0004;display:none;max-width:90vw;z-index:9}
+      .toast code{background:#ffffff22;padding:1px 6px;border-radius:4px}
+      .crumb{margin-bottom:12px}
+      .meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+      .meta{background:#f9fbfe;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+      .meta .k{font-size:12px;color:var(--muted)}
+      .meta .v{font-weight:700;font-size:16px;margin-top:3px}
+      .meta select{margin-top:2px;padding:6px 8px;font-weight:700}
+      .stack-tabs{font-size:12px;color:var(--muted);margin-top:10px}
+      .stack-tabs b{color:var(--text)}
+      @media (max-width:850px){.info-grid,.meta-grid{grid-template-columns:1fr 1fr}.row-actions input,.row-actions select{width:100%}}
+
+      .sm{padding:6px 11px;font-size:12px}
+      .btns{display:flex;gap:6px}
+      .xlv{position:fixed;inset:0;z-index:900;background:#f3f6fa;display:flex;flex-direction:column}
+      .xlv.hidden{display:none}
+      .xlv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-bottom:1px solid #dbe4ef}
+      .xlv-top h3{margin:0;font-size:15px}
+      .xlv-top .sub{font-size:12px;color:#6b7a90}
+      .xlv-top input[type=text]{width:260px;padding:7px 10px;border:1px solid #c8d3e1;border-radius:8px;font-size:13px}
+      .xlv-top label{font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+      .xlv-top label input{width:auto;min-width:0}
+      .xlv-top .grow{flex:1}
+      .xlv-body{flex:1;overflow:auto;position:relative;background:#fff}
+      .xlv-body table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px;font-family:Calibri,"Segoe UI",Arial,sans-serif}
+      .xlv-body th{position:sticky;top:0;z-index:3;background:#eef1f5;color:#475569;font-weight:600;border-right:1px solid #d0d7e2;border-bottom:1px solid #b9c3d3;height:26px;text-align:center}
+      .xlv-body td{height:24px;max-height:24px;padding:0 6px;border-right:1px solid #e3e8ef;border-bottom:1px solid #e3e8ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .xlv-body td.rn,.xlv-body th.rn{position:sticky;left:0;z-index:2;background:#eef1f5;color:#475569;text-align:center;border-right:1px solid #b9c3d3;font-weight:600}
+      .xlv-body th.rn{z-index:4}
+      .xlv-body td.hit{background:#fff3a3}
+      .xlv-body tr.cur td{box-shadow:inset 0 -2px 0 #1769e0,inset 0 2px 0 #1769e0}
+      .xlv-body tr.cur td.rn{background:#cfe0ff;color:#0b3a8a}
+      .xlv-tabs{display:flex;gap:2px;padding:6px 10px 0;background:#e6ebf2;border-top:1px solid #c8d3e1;overflow-x:auto}
+      .xlv-tab{border:1px solid #c8d3e1;border-bottom:none;background:#d9e0ea;color:#334155;padding:6px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;white-space:nowrap}
+      .xlv-tab.on{background:#fff;color:#0b3a8a;font-weight:700}
+      .xlv-tab .bd{margin-left:6px;background:#f59e0b;color:#fff;border-radius:10px;padding:0 7px;font-size:11px}
+      .xlv-tab .bd.zero{background:#9aa7b8}
+      .dropzone{cursor:pointer;text-align:center;padding:16px 12px}
+      .sapstats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+      .sapstat{background:#eef2f6;border-radius:9px;padding:8px 12px;font-size:12px;color:#4a5b70}
+      .sapstat b{display:block;font-size:18px;color:#17212b}
+      .saptags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+      .saptag{background:#e8f4ed;color:#14532d;border-radius:20px;padding:3px 9px;font-family:Consolas,monospace;font-size:12px}
+      .sapbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+      .sapbar label{font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+      .sapbar input,.sapchk input{width:auto;min-width:0}
+      .azwrap{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #dfe5ee}
+      .azopts{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin:6px 0 8px}
+      .azopts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+      .azopts input{width:auto;min-width:0}
+      .azsum{font-size:13px;margin-top:10px;color:#4a5b70;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+      .tblock{margin-bottom:22px}
+      .tblock h3{margin:0 0 8px;font-size:15px}
+      .pastebox{min-height:38px;padding:9px 12px;font-size:13px}
+      .pastebox:empty::before{content:attr(data-placeholder);color:#8896a8}
+      td[data-r]{white-space:pre-wrap;min-width:140px;max-width:420px;vertical-align:top}
+      th .hcell{display:flex;align-items:center;gap:6px;justify-content:space-between}
+      th .hdr{outline:none;min-width:80px;padding:2px 4px;border-radius:4px}
+      th .hdr:focus{background:#fff;box-shadow:0 0 0 2px #7fb3ff}
+      .x{border:0;background:none;color:#8896a8;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:5px}
+      .x:hover{background:#fde8e8;color:#b42318}
+      .rn{width:28px;min-width:28px;padding:4px;text-align:center;white-space:nowrap}
+      .dur{color:#12805c;font-weight:600}
+      .toast button{margin-left:12px;background:#fff;color:#102a43;border:0;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer}
+      .warn{background:#fff8df;border:1px solid #f0d67a;color:#6b5313;padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:13px}
+
+      td[data-r]:focus{outline:2px solid #1769e0;outline-offset:-2px;background:#f4f9ff}
+      [data-status="Not Started"]{--sbg:#eceff3;--sfg:#52606d;--sbd:#cfd6de}
+      [data-status="In Progress"]{--sbg:#dcebff;--sfg:#0a55be;--sbd:#9cc2f5}
+      [data-status="Completed"]{--sbg:#d9f4e6;--sfg:#0e6b4a;--sbd:#8fd6b4}
+      [data-status="On Hold"]{--sbg:#ffe8cc;--sfg:#b45309;--sbd:#f5b971}
+      select.stsel{background:var(--sbg);color:var(--sfg);border-color:var(--sbd);font-weight:700}
+      .meta.stmeta{background:var(--sbg);border-color:var(--sbd)}
+      .meta.stmeta .k{color:var(--sfg)}
+      .meta.stmeta select{border-color:transparent}
+      .head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .kbd-hint{margin:-4px 0 8px}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">Product Reference <span>Related Styles Analysis</span></div>
+      <div class="user">Prototype • data saved in this browser</div>
+    </header>
+    <div class="layout"><main id="app"></main></div>
+    <div id="toast" class="toast"></div>
+    <script>
+      const STATUSES = ["Not Started", "In Progress", "Completed", "On Hold"];
+      const BLANK_ROWS = 3;
+      let origBuf = null;   // original uploaded workbook bytes (used to build the downloaded file)
+      const idb = () => new Promise((res, rej) => { const r = indexedDB.open("pdw", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      async function idbSet(k, v) { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction("f", "readwrite"); t.objectStore("f").put(v, k); t.oncomplete = res; t.onerror = rej; }); } catch (e) {} }
+      async function idbGet(k) { try { const d = await idb(); return await new Promise((res, rej) => { const q = d.transaction("f").objectStore("f").get(k); q.onsuccess = () => res(q.result); q.onerror = rej; }); } catch (e) { return undefined; } }
+      const tabDefs = [
+        ["results", "Results"],
+        ["windchill", "Windchill Where Used"],
+        ["sap", "SAP Where Used"],
+        ["prodref", "Product Reference Related Styles"],
+      ];
+      const HEADERS = {
+        results: ["Related Style", "Options"],
+        windchill: ["Service Part", "Service Part Component", "Styles", "Description"],
+        sap: ["Material", "Component", "Style", "Description"],
+      };
+      const blankRows = (w) => Array.from({ length: BLANK_ROWS }, () => Array(w).fill(""));
+      function defaultData() {
+        const d = { prodref: [] };
+        for (const k in HEADERS) d[k] = [[...HEADERS[k]], ...blankRows(HEADERS[k].length)];
+        return d;
+      }
+
+      /* ---------- pure helpers (parsing) ---------- */
+      const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+      const isProdRefName = (n) => ["prodrefrelatedstyles", "productreferencerelatedstyles"].includes(norm(n));
+      const isServicePartsName = (n) => norm(n) === "serviceparts";
+      const isTemplateName = (n) => /^\s*\{.*\}\s*$/.test(n);
+
+      // "5" | "3,4,5" | "1, 6, 7" | "1-3" -> [numbers]
+      function parsePages(v) {
+        const out = [];
+        String(v ?? "").split(/[,;\/&\s]+/).filter(Boolean).forEach((t) => {
+          const m = t.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+          if (m) { for (let i = +m[1]; i <= +m[2] && i - +m[1] < 200; i++) out.push(i); }
+          else if (/^\d+$/.test(t)) out.push(+t);
+        });
+        return [...new Set(out)];
+      }
+      // grid = 2D array of strings from the "Prod Ref Related Styles" sheet.
+      // Looks for cells like "Page : 5 - Title", then reads the block under it.
+      function parseProdRef(grid) {
+        const re = /^page\s*:?\s*(\d+)\s*(?:[-–—:]\s*(.*))?$/i;
+        const pages = {};
+        let cur = null;
+        grid.forEach((row) => {
+          const ci = row.findIndex((c) => re.test(String(c ?? "").trim()));
+          if (ci >= 0) {
+            const m = String(row[ci]).trim().match(re);
+            cur = { page: +m[1], title: (m[2] || "").trim(), col: ci, header: null, rows: [] };
+            pages[cur.page] = cur;
+            return;
+          }
+          if (!cur) return;
+          const cells = row.slice(cur.col).map((c) => String(c ?? "").trim());
+          const filled = cells.filter(Boolean);
+          if (!filled.length) return;
+          if (filled.length === 1 && /^none$/i.test(filled[0])) return;
+          if (!cur.header && /^style number$/i.test(cells[0])) {
+            while (cells.length && !cells[cells.length - 1]) cells.pop();
+            cur.header = cells;
+            return;
+          }
+          cur.rows.push(cells);
+        });
+        const out = {};
+        Object.values(pages).forEach((p) => {
+          const used = p.rows.map((r) => { let n = r.length; while (n && !r[n - 1]) n--; return n; });
+          const w = Math.max(p.header ? p.header.length : 3, ...used);
+          const header = Array.from({ length: w }, (_, i) => (p.header && p.header[i]) || ["Style Number", "LOE", "LMAD"][i] || "Column " + (i + 1));
+          out[p.page] = {
+            page: p.page, title: p.title,
+            rows: [header, ...p.rows.map((r) => Array.from({ length: w }, (_, i) => r[i] || ""))],
+          };
+        });
+        return out;
+      }
+      function fmtDuration(ms) {
+        const m = Math.floor(ms / 60000);
+        if (m < 1) return "< 1 min";
+        const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+        return [d && d + "d", h && h + "h", mm && mm + "m"].filter(Boolean).join(" ");
+      }
+      /* ---------- end pure helpers ---------- */
+
+      /* ---------- smart paste (pure) ---------- */
+      // rows: table (rows[0] = header). incoming: 2D array pasted. sel: {r,c} selected cell or null.
+      // Header row in the paste that matches existing headers -> fill only those columns (below their last data).
+      // No header -> paste from the selected cell, like Excel. Never wipes other columns.
+      // Excel/Windchill/SAP clipboard text -> grid. Handles quoted cells; line breaks inside a cell become spaces.
+      function parseTSV(t) {
+        t = String(t || "").replace(/\r\n?/g, "\n");
+        const out = []; let row = [], cell = "", q = false;
+        for (let i = 0; i < t.length; i++) {
+          const ch = t[i];
+          if (q) { if (ch === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+          else if (ch === '"' && cell === "") q = true;
+          else if (ch === "\t") { row.push(cell); cell = ""; }
+          else if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; }
+          else cell += ch;
+        }
+        row.push(cell); out.push(row);
+        return out.map((r) => r.map((c) => c.replace(/\s*\n\s*/g, " ").trim())).filter((r) => r.some((c) => c));
+      }
+      function applyPaste(rows, incoming, sel) {
+        const addCol = (name) => { rows[0].push(name || "Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); return rows[0].length - 1; };
+        const ensureRow = (r) => { while (rows.length <= r) rows.push(Array(rows[0].length).fill("")); };
+        const w0 = Math.max(...rows.map((r) => r.length)); rows.forEach((r) => { while (r.length < w0) r.push(""); });
+        const hdrNorm = rows[0].map(norm), first = incoming[0].map(norm);
+        if (first.some((h) => h && hdrNorm.includes(h))) {
+          const body = incoming.slice(1);
+          if (!body.length) return { error: "Only a header row was pasted, so there is nothing to add." };
+          const added = [];
+          const map = incoming[0].map((h) => {
+            const k = hdrNorm.indexOf(norm(h)); if (k >= 0) return k;
+            const name = h.trim() || "Column " + (rows[0].length + 1);
+            const idx = addCol(name); hdrNorm.push(norm(name)); added.push(name); return idx;
+          });
+          const cols = [...new Set(map)];
+          let last = 0; for (let r = 1; r < rows.length; r++) if (cols.some((c) => String(rows[r][c]).trim())) last = r;
+          body.forEach((line, i) => { ensureRow(last + 1 + i); map.forEach((tc, j) => { rows[last + 1 + i][tc] = line[j] || ""; }); });
+          return { msg: `Pasted ${body.length} rows into ${cols.map((c) => rows[0][c]).join(", ")}.` + (added.length ? ` New column added: ${added.join(", ")}.` : "") };
+        }
+        if (!sel) return { error: "Click the cell where the data should start, or copy the header row too so I can match the columns." };
+        const r0 = Math.max(1, sel.r), c0 = sel.c, w = Math.max(...incoming.map((r) => r.length));
+        while (rows[0].length < c0 + w) addCol();
+        incoming.forEach((line, i) => { ensureRow(r0 + i); for (let j = 0; j < w; j++) if (line[j] !== undefined) rows[r0 + i][c0 + j] = line[j]; });
+        return { msg: `Pasted ${incoming.length} rows from ${rows[0][c0]}.` };
+      }
+      /* ---------- end smart paste ---------- */
+
+      const demoParts = [
+        ["1075060001SR","Back Shell Assembly","8900","","Not Started",false,"1"],
+        ["1075060002SR","Back Shell Assembly","8900","Amira","Completed",true,"2,3"],
+        ["1075077001SR","Lumbar Assembly","8900","Julian","In Progress",true,"1,5"],
+        ["1075090001SR","Back Frame Assembly, Air Backrest, 3D Microknit","8900","","Not Started",false,"2"],
+        ["1117707001SR","Casters - Dual Wheel, 65mm, Soft, Roll Control, Anti-Noise","8900","","On Hold",false,"3"],
+        ["1370407001SR","Cylinder - Pneumatic, Top Activated, 8in, Stool only","4500","","Not Started",false,"1,2"],
+      ];
+      function demoWorkbook() {
+        const parts = demoParts.map(([id,description,plant,assignee,status,exists,prodRefPage]) => ({
+          id,description,plant,assignee,status,prodRefPage,updated:"",
+          startedAt: status === "Completed" ? "2026-10-12T09:00" : status === "In Progress" ? "2026-10-14T09:12" : "",
+          completedAt: status === "Completed" ? "2026-10-13T16:33" : "",
+          data: exists ? defaultData() : null, prodrefPulled: false, prodrefMissing: [],
+        }));
+        return {
+          name: "482 Amia.xlsx", hasProdRef: true, hasTemplate: true,
+          sheets: ["Prod Ref Related Styles", "Service Parts", "{Material Numer}", ...parts.filter((p) => p.data).map((p) => p.id)],
+          prodRefPages: {
+            1: { page: 1, title: "Directory - Seating", rows: [["Style Number","LOE","LMAD"],["123ABC","",""],["123UIJK","01-29-13","01-29-13"]] },
+            2: { page: 2, title: "Back Without Headrest", rows: [["Style Number","LOE","LMAD"],["","",""]] },
+            3: { page: 3, title: "Arms and Armless", rows: [["Style Number","LOE","LMAD"],["78HBJKNMV","10-20-24","12-08-24"]] },
+            5: { page: 5, title: "Base and Casters", rows: [["Style Number","LOE","LMAD"],["43E5VGBJH","10-20-24","12-08-24"]] },
+          },
+          parts,
+        };
+      }
+
+      /* ---------- Saved workbook library (IndexedDB) + auto-save ---------- */
+      // IndexedDB "meta:<id>" = small info for the list; "wb:<id>" = { wb: parsed workbook + all work progress, buf: original file bytes }.
+      // localStorage only keeps light UI state (which workbook / page is open).
+      const idbDel = async (k) => { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction("f", "readwrite"); t.objectStore("f").delete(k); t.oncomplete = res; t.onerror = rej; }); } catch (e) {} };
+      async function idbMetas() {
+        try {
+          const d = await idb();
+          return await new Promise((res, rej) => {
+            const out = [], q = d.transaction("f").objectStore("f").openCursor(IDBKeyRange.bound("meta:", "meta:\uffff"));
+            q.onsuccess = () => { const c = q.result; if (c) { out.push(c.value); c.continue(); } else res(out); };
+            q.onerror = () => rej(q.error);
+          });
+        } catch (e) { return []; }
+      }
+      const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      async function saveEntry(id, wb, buf, addedAt) {
+        const now = new Date().toISOString();
+        await idbSet("wb:" + id, { wb, buf: buf || null });
+        await idbSet("meta:" + id, {
+          id, name: wb.name, addedAt: addedAt || now, updatedAt: now,
+          total: wb.parts.length, completed: wb.parts.filter((p) => p.status === "Completed").length,
+          inProgress: wb.parts.filter((p) => p.status === "In Progress").length,
+        });
+      }
+      let saveTimer = null;
+      function flushSave() {
+        clearTimeout(saveTimer);
+        if (!state.wb || !state.libId) return Promise.resolve();
+        return saveEntry(state.libId, state.wb, origBuf, state.libAddedAt);
+      }
+      function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 300); }
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+      window.addEventListener("pagehide", flushSave);
+
+      let state = { view: "landing", wb: null, libId: null, libAddedAt: null, active: null, tab: "results", selected: null, q: "", sf: "", af: "" };
+      function persist() {
+        try { const { wb, ...ui } = state; localStorage.setItem("pdw-state-v4", JSON.stringify(ui)); } catch (e) {}
+        queueSave();
+      }
+      const $ = (id) => document.getElementById(id);
+      const app = () => $("app");
+      const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+      const part = (id) => state.wb.parts.find((p) => p.id === id);
+      const hasSheet = (p) => state.wb.sheets.includes(p.id);
+      const _t = document.createElement("div"); _t.contentEditable = "plaintext-only";
+      const CE = _t.contentEditable === "plaintext-only" ? "plaintext-only" : "true";
+
+      function fmtDate(v) {
+        if (!v) return "—";
+        const d = new Date(v);
+        if (isNaN(d)) return String(v);
+        const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
+        let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+        return `${String(d.getDate()).padStart(2,"0")}-${mon}-${d.getFullYear()} ${h}:${String(d.getMinutes()).padStart(2,"0")} ${ap}`;
+      }
+      const touch = (p) => (p.updated = new Date().toISOString());
+      const markData = (p) => { touch(p); p.edited = true; };
+      function toIso(v) {
+        v = String(v ?? "").trim(); if (!v) return "";
+        if (/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(v)) v = v.replace(" ", "T");
+        const d = new Date(v); return isNaN(d) ? "" : d.toISOString();
+      }
+      const stamp = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+      function setPartStatus(p, s) {
+        const now = new Date().toISOString(), prev = p.status;
+        p.status = s;
+        if (s === "In Progress" && !p.startedAt) p.startedAt = now;
+        if (s === "Completed") p.completedAt = now;
+        else if (prev === "Completed") p.completedAt = "";
+        p.updated = now;
+      }
+      function timeCell(p) {
+        if (p.status === "Completed") {
+          if (!p.startedAt || !p.completedAt) return '<span class="hint" title="Never marked In Progress">—</span>';
+          const ms = new Date(p.completedAt) - new Date(p.startedAt);
+          return `<span class="dur" title="In Progress: ${esc(fmtDate(p.startedAt))}\nCompleted: ${esc(fmtDate(p.completedAt))}">⏱ ${fmtDuration(Math.max(0, ms))}</span>`;
+        }
+        return fmtDate(p.updated);
+      }
+      let toastT;
+      function toast(html, undo) {
+        const t = $("toast"); t.innerHTML = html;
+        if (undo) { const b = document.createElement("button"); b.textContent = "Undo"; b.onclick = () => { undo(); t.style.display = "none"; }; t.appendChild(b); }
+        t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => (t.style.display = "none"), undo ? 8000 : 5000);
+      }
+
+      /* ---------- Step 1: Landing ---------- */
+      function renderLanding() {
+        app().innerHTML = `
+          <section class="panel landing">
+            <h1>Workbook Source</h1>
+            <div class="status" style="margin:0 0 14px">Paste a SharePoint link or upload the Excel workbook to begin.</div>
+            <div class="connect-grid">
+              <input id="shareUrl" placeholder="SharePoint URL" />
+              <button class="btn primary" id="connectBtn">Read Workbook</button>
+              <label class="btn secondary" style="text-align:center">Upload Excel<input type="file" id="fileInput" accept=".xlsx,.xls" hidden /></label>
+            </div>
+            <div id="sourceStatus" class="status"></div>
+            <div id="linkNotice" class="notice"></div>
+            <button class="linkbtn" id="demoBtn">Load sample data (prototype only)</button>
+          </section>
+          <section class="panel">
+            <div class="toolbar"><div><b>Saved workbooks</b> <span class="count" id="libCount"></span></div></div>
+            <div id="library"><div class="hint">Loading…</div></div>
+          </section>`;
+        $("fileInput").onchange = async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          try { const buf = await f.arrayBuffer(); await importWorkbook(XLSX.read(buf, { type: "array", cellNF: true }), f.name, buf); }
+          catch (err) { setStatus("Could not read workbook: " + err.message, true); }
+        };
+        $("connectBtn").onclick = () => {
+          const n = $("linkNotice"); n.style.display = "block";
+          n.textContent = $("shareUrl").value.trim()
+            ? "A SharePoint link needs Microsoft 365 sign-in. This prototype can't use your company login, so please use Upload Excel for now. The production version will read the workbook through Microsoft Graph."
+            : "Paste a SharePoint Excel link first, or use Upload Excel for this prototype.";
+        };
+        $("demoBtn").onclick = async () => {
+          const dw = demoWorkbook(), found = (await idbMetas()).find((m) => m.name === dw.name);
+          if (found) return openSaved(found.id);
+          await adoptWorkbook(dw, null);
+        };
+        renderLibrary();
+      }
+      async function renderLibrary() {
+        const metas = (await idbMetas()).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+        const box = $("library"); if (!box) return;
+        $("libCount").textContent = metas.length ? `${metas.length} saved` : "";
+        if (!metas.length) { box.innerHTML = '<div class="empty">No workbooks saved yet. Upload one above and it will appear here next time.</div>'; return; }
+        box.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Workbook</th><th>Added</th><th>Last worked on</th><th>Progress</th><th></th></tr></thead>
+          <tbody>${metas.map((m) => `<tr data-id="${esc(m.id)}">
+            <td><b>${esc(m.name)}</b></td><td>${esc(fmtDate(m.addedAt))}</td><td>${esc(fmtDate(m.updatedAt))}</td>
+            <td>${m.completed || 0} / ${m.total || 0} completed${m.inProgress ? ` · ${m.inProgress} in progress` : ""}</td>
+            <td style="white-space:nowrap"><button class="btn primary sm" data-open>Open</button> <button class="btn ghost sm" data-del>Delete</button></td></tr>`).join("")}</tbody></table></div>`;
+        box.querySelectorAll("tr[data-id]").forEach((tr) => {
+          const id = tr.dataset.id, m = metas.find((x) => x.id === id);
+          tr.querySelector("[data-open]").onclick = () => openSaved(id);
+          tr.querySelector("[data-del]").onclick = async () => {
+            if (!confirm(`Delete "${m.name}" and all its saved analysis work from this browser? This cannot be undone.`)) return;
+            await idbDel("wb:" + id); await idbDel("meta:" + id); renderLibrary();
+          };
+        });
+      }
+      async function openSaved(id) {
+        const rec = await idbGet("wb:" + id), metas = await idbMetas(), m = metas.find((x) => x.id === id);
+        if (!rec || !rec.wb) { toast("Could not load this saved workbook."); return renderLibrary(); }
+        state.wb = rec.wb; state.libId = id; state.libAddedAt = m ? m.addedAt : null; origBuf = rec.buf || null;
+        state.selected = null; state.q = ""; state.sf = ""; state.af = "";
+        goSummary();
+      }
+      async function adoptWorkbook(wbObj, buf) {
+        state.wb = wbObj; state.libId = newId(); state.libAddedAt = new Date().toISOString(); origBuf = buf || null;
+        state.selected = null; state.q = ""; state.sf = ""; state.af = "";
+        await flushSave();
+        goSummary();
+      }
+      function setStatus(msg, bad) { const e = $("sourceStatus"); e.textContent = msg; e.style.color = bad ? "#b42318" : "#12805c"; }
+
+      function sheetGrid(ws) {
+        if (!ws || !ws["!ref"]) return [];
+        const rg = XLSX.utils.decode_range(ws["!ref"]);
+        const grid = [];
+        for (let r = 0; r <= rg.e.r; r++) {
+          const row = [];
+          for (let c = 0; c <= rg.e.c; c++) {
+            const cell = ws[XLSX.utils.encode_cell({ r, c })];
+            row.push(cell == null ? "" : cell.w != null ? String(cell.w) : cell.v == null ? "" : String(cell.v));
+          }
+          grid.push(row);
+        }
+        return grid;
+      }
+      async function importWorkbook(wb, name, buf) {
+        const spName = wb.SheetNames.find(isServicePartsName);
+        if (!spName) return setStatus('Sheet "Service Parts" was not found in this workbook.', true);
+        const prName = wb.SheetNames.find(isProdRefName);
+        const prodRefPages = prName ? parseProdRef(sheetGrid(wb.Sheets[prName])) : {};
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[spName], { defval: "" });
+        const pick = (r, ...keys) => { for (const k of Object.keys(r)) if (keys.includes(norm(k))) return r[k]; return ""; };
+        const parts = [];
+        rows.forEach((r) => {
+          const id = String(pick(r, "partnumber", "material")).trim();
+          if (!id || parts.some((p) => p.id === id)) return;
+          let status = String(pick(r, "status")).trim();
+          if (!STATUSES.includes(status)) status = pick(r, "completed") ? "Completed" : "Not Started";
+          parts.push({
+            id, description: String(pick(r, "description")), plant: String(pick(r, "plant")),
+            assignee: String(pick(r, "assignee", "assignedto")).trim(), status,
+            prodRefPage: String(pick(r, "prodrefpage", "prodrefpages")).trim(),
+            updated: String(pick(r, "lastupdated")), startedAt: toIso(pick(r, "startedat")), completedAt: toIso(pick(r, "completedat")),
+            data: wb.SheetNames.includes(id) ? defaultData() : null, prodrefPulled: false, prodrefMissing: [],
+          });
+        });
+        const dup = (await idbMetas()).find((m) => m.name === name);
+        if (dup && confirm(`"${name}" is already saved (${dup.completed || 0} of ${dup.total || 0} completed).\n\nOK = open the saved copy and keep your progress.\nCancel = save this upload as a separate new copy.`)) return openSaved(dup.id);
+        await adoptWorkbook({ name, sheets: [...wb.SheetNames], hasProdRef: !!prName, hasTemplate: wb.SheetNames.some(isTemplateName), prodRefPages, parts }, buf);
+      }
+
+      /* ---------- Step 2: Workbook Summary ---------- */
+      function goSummary() { state.view = "summary"; state.active = null; persist(); render(); }
+      function renderSummary() {
+        const wb = state.wb;
+        const styleSheets = wb.sheets.filter((n) => !isProdRefName(n) && !isServicePartsName(n) && !isTemplateName(n));
+        const nPages = Object.keys(wb.prodRefPages || {}).length;
+        app().innerHTML = `
+          <section class="panel">
+            <div class="toolbar"><div class="eyebrow">Workbook summary</div>
+              <div class="head-actions"><span class="hint" id="savedHint">${state.savedAt ? "Last saved " + esc(fmtDate(state.savedAt)) : ""}</span>
+                <button class="btn secondary" id="saveBtn">Save Workbook</button>
+                <button class="btn primary" id="dlBtn">Download Excel</button>
+                <button class="btn secondary" id="viewXlBtn">View Excel</button>
+                <button class="btn ghost" id="changeBtn">Saved workbooks</button></div></div>
+            <div class="info-grid">
+              <div class="info-card"><div class="k">Workbook</div><div class="v">${esc(wb.name)}</div></div>
+              <div class="info-card"><div class="k">Main sheets</div><ul>
+                <li class="${wb.hasProdRef ? "ok" : "no"}">${wb.hasProdRef ? "✓" : "✗"} Product Reference Related Styles${wb.hasProdRef ? ` (${nPages} pages)` : ""}</li>
+                <li class="ok">✓ Service Parts</li>
+                <li class="${wb.hasTemplate ? "ok" : "no"}">${wb.hasTemplate ? "✓" : "✗"} Template sheet</li></ul></div>
+              <div class="info-card"><div class="k">Style sheets</div><div class="v">${styleSheets.length}</div></div>
+              <div class="info-card"><div class="k">Total service parts</div><div class="v">${wb.parts.length}</div></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="toolbar"><div><b>Service Parts</b> <span class="count" id="rowCount"></span></div></div>
+            <div class="row-actions">
+              <input id="q" placeholder="Search part number or description…" value="${esc(state.q)}" />
+              <select id="sf"><option value="">All statuses</option>${STATUSES.map((s) => `<option ${state.sf === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+              <select id="af"></select>
+              <span class="grow"></span>
+              <span class="hint" id="selHint"></span>
+              <button class="btn primary" id="startBtn">Start Analysis</button>
+            </div>
+            <div class="table-wrap" style="max-height:58vh"><table>
+              <thead><tr><th></th><th>Part Number</th><th>Description</th><th>Plant</th><th>Prod Ref Page</th><th>Assignee</th><th>Status</th><th>Analysis Sheet</th><th>Last Updated / Duration</th></tr></thead>
+              <tbody id="partsBody"></tbody></table></div>
+            <div class="hint" style="margin-top:8px">✅ worksheet already exists · ❌ will be created from the template on Start Analysis · Completed rows show the time taken from In Progress to Completed.</div>
+          </section>`;
+        $("saveBtn").onclick = () => {
+          state.savedAt = new Date().toISOString(); persist();
+          $("savedHint").textContent = "Last saved " + fmtDate(state.savedAt);
+          flushSave(); toast("Saved in this browser (your work also auto-saves as you go). Writing back to SharePoint needs Microsoft 365 sign-in, so use <b>Download Excel</b> for now.");
+        };
+        $("dlBtn").onclick = downloadExcel;
+        $("viewXlBtn").onclick = openExcelView;
+        $("changeBtn").onclick = async () => { await flushSave(); origBuf = null; state.view = "landing"; state.wb = null; state.libId = null; state.active = null; persist(); render(); };
+        $("q").oninput = (e) => { state.q = e.target.value; renderRows(); };
+        $("sf").onchange = (e) => { state.sf = e.target.value; renderRows(); };
+        $("af").onchange = (e) => { state.af = e.target.value; renderRows(); };
+        $("startBtn").onclick = startAnalysis;
+        renderRows();
+      }
+      function refreshAssigneeFilter() {
+        const names = [...new Set(state.wb.parts.map((p) => String(p.assignee || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const hasBlank = state.wb.parts.some((p) => !String(p.assignee || "").trim());
+        if (state.af && state.af !== "__none__" && !names.includes(state.af)) state.af = "";
+        if (state.af === "__none__" && !hasBlank) state.af = "";
+        $("af").innerHTML = `<option value="">All assignees</option>`
+          + names.map((n) => `<option value="${esc(n)}" ${state.af === n ? "selected" : ""}>${esc(n)}</option>`).join("")
+          + (hasBlank ? `<option value="__none__" ${state.af === "__none__" ? "selected" : ""}>Unassigned</option>` : "");
+      }
+      function renderRows() {
+        refreshAssigneeFilter();
+        const q = state.q.toLowerCase();
+        const asgOf = (p) => String(p.assignee || "").trim();
+        const list = state.wb.parts.filter((p) => (!q || (p.id + " " + p.description).toLowerCase().includes(q)) && (!state.sf || p.status === state.sf)
+          && (!state.af || (state.af === "__none__" ? !asgOf(p) : asgOf(p) === state.af)));
+        $("rowCount").textContent = `${list.length} of ${state.wb.parts.length}`;
+        $("partsBody").innerHTML = list.length ? list.map((p) => `
+          <tr data-id="${esc(p.id)}">
+            <td><input type="radio" name="sel" style="width:auto;min-width:0"></td>
+            <td><b>${esc(p.id)}</b></td><td>${esc(p.description)}</td><td>${esc(p.plant)}</td><td>${esc(p.prodRefPage) || "—"}</td>
+            <td><input class="asg" value="${esc(p.assignee)}" placeholder="Assignee"></td>
+            <td><select class="stat stsel" data-status="${esc(p.status)}">${STATUSES.map((s) => `<option ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+            <td>${hasSheet(p) ? '<span class="sheet-yes">✅</span>' : '<span class="sheet-no">❌</span>'}</td>
+            <td>${timeCell(p)}</td></tr>`).join("")
+          : '<tr><td colspan="9" class="empty">No matching service parts.</td></tr>';
+        $("partsBody").querySelectorAll("tr[data-id]").forEach((tr) => {
+          const p = part(tr.dataset.id);
+          tr.onclick = (e) => { state.selected = p.id; updateSel(); };
+          tr.querySelector(".asg").oninput = (e) => { p.assignee = e.target.value; persist(); };
+          tr.querySelector(".asg").onchange = () => { touch(p); persist(); renderRows(); };
+          tr.querySelector(".stat").onchange = (e) => { setPartStatus(p, e.target.value); persist(); renderRows(); };
+        });
+        updateSel();
+      }
+      function updateSel() {
+        const p = state.selected && part(state.selected);
+        $("startBtn").disabled = !p;
+        $("selHint").textContent = p ? `Selected: ${p.id}` : "Select a row, fill in Assignee, then start.";
+        document.querySelectorAll("#partsBody tr[data-id]").forEach((tr) => {
+          tr.classList.toggle("sel", tr.dataset.id === state.selected);
+          const r = tr.querySelector('input[type="radio"]'); if (r) r.checked = tr.dataset.id === state.selected;
+        });
+      }
+
+      /* ---------- Step 3: Start Analysis ---------- */
+      function pullProdRef(p) {
+        const pages = parsePages(p.prodRefPage), src = state.wb.prodRefPages || {};
+        p.data.prodref = []; p.prodrefMissing = [];
+        pages.forEach((n) => {
+          const pg = src[n];
+          if (pg) p.data.prodref.push({ page: n, title: pg.title, rows: JSON.parse(JSON.stringify(pg.rows)) });
+          else p.prodrefMissing.push(n);
+        });
+        p.prodrefPulled = true;
+      }
+      function startAnalysis() {
+        const p = state.selected && part(state.selected);
+        if (!p) return;
+        if (!p.assignee.trim()) { toast("Please fill in the <b>Assignee</b> for " + esc(p.id) + " first."); return; }
+        if (!hasSheet(p)) {
+          p.created = true;
+          // Prototype: production calls createWorksheet() + copyTemplateWorksheet() on the real workbook.
+          state.wb.sheets.push(p.id);
+          toast(`Worksheet <code>${esc(p.id)}</code> created from template. Tabs: ${state.wb.sheets.map(esc).join(" · ")}`);
+        }
+        if (!p.data) p.data = defaultData();
+        if (!p.prodrefPulled) pullProdRef(p);
+        if (p.status === "Not Started") setPartStatus(p, "In Progress"); else touch(p);
+        state.active = p.id; state.tab = "results"; state.view = "analysis";
+        persist(); render();
+      }
+
+      /* ---------- Step 4: Analysis page ---------- */
+      function renderAnalysis() {
+        const p = part(state.active);
+        app().innerHTML = `
+          <div class="crumb"><button class="btn ghost" id="backBtn">← Back to workbook summary</button></div>
+          <section class="panel">
+            <div class="eyebrow">${esc(state.wb.name)}</div>
+            <div class="meta-grid">
+              <div class="meta"><div class="k">Material</div><div class="v">${esc(p.id)}</div></div>
+              <div class="meta"><div class="k">Plant</div><div class="v">${esc(p.plant || "Not set")}</div></div>
+              <div class="meta"><div class="k">Assignee</div><div class="v">${esc(p.assignee)}</div></div>
+              <div class="meta stmeta" id="statBox" data-status="${esc(p.status)}"><div class="k">Status</div><select id="stat" class="stsel" data-status="${esc(p.status)}">${STATUSES.map((s) => `<option ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+            </div>
+            <div class="status">${esc(p.description)}</div>
+            <div id="tabs" class="tabs"></div>
+            <div id="pane" class="tab-pane"></div>
+          </section>`;
+        $("backBtn").onclick = () => { state.view = "summary"; persist(); render(); };
+        $("stat").onchange = (e) => { setPartStatus(p, e.target.value); e.target.dataset.status = p.status; $("statBox").dataset.status = p.status; persist(); };
+        $("tabs").innerHTML = tabDefs.map(([k, l]) => `<div class="tab ${state.tab === k ? "active" : ""}" data-tab="${k}">${l}</div>`).join("");
+        document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { state.tab = t.dataset.tab; persist(); renderAnalysis(); }));
+        renderPane();
+        bindPane();
+      }
+
+      const getRows = (s, key) => (key.startsWith("prodref:") ? s.data.prodref[+key.split(":")[1]].rows : s.data[key]);
+      const setRows = (s, key, rows) => { if (key.startsWith("prodref:")) s.data.prodref[+key.split(":")[1]].rows = rows; else s.data[key] = rows; };
+      function rect(rows) {
+        const w = Math.max(1, ...rows.map((r) => r.length));
+        rows.forEach((r) => { while (r.length < w) r.push(""); });
+        if (rows.length < 2) rows.push(Array(w).fill(""));
+        return w;
+      }
+      /* ---------- Windchill: paste & analyze -> Styles column ---------- */
+      // Keeps cells that contain letters (alpha or alphanumeric). Skips: header row, pure numbers, values starting with SN-,
+      // values ending in X, duplicates (case-insensitive). Result is sorted A -> Z like Excel.
+      const cmpAZ = (a, b) => { const x = a.toUpperCase(), y = b.toUpperCase(); return x < y ? -1 : x > y ? 1 : 0; };
+      function analyzeStyles(grid, skipHeader, skipSpaces, existing) {
+        const st = { cells: 0, numeric: 0, spaces: 0, sn: 0, endsX: 0, dupes: 0, inCol: 0, header: !!skipHeader };
+        const inExisting = new Set((existing || []).map((v) => String(v).trim().toUpperCase()));
+        const seen = new Set((existing || []).map((v) => String(v).trim().toUpperCase())), values = [];
+        grid.forEach((row, ri) => row.forEach((raw) => {
+          const v = String(raw == null ? "" : raw).trim();
+          if (!v || (skipHeader && ri === 0)) return;
+          st.cells++;
+          if (!/[A-Za-z]/.test(v)) { st.numeric++; return; }
+          if (skipSpaces && /\s/.test(v)) { st.spaces++; return; }
+          if (/^SN-/i.test(v)) { st.sn++; return; }
+          if (/x$/i.test(v)) { st.endsX++; return; }
+          const k = v.toUpperCase(); if (seen.has(k)) { if (inExisting.has(k)) st.inCol++; else st.dupes++; return; }
+          seen.add(k); values.push(v);
+        }));
+        values.sort(cmpAZ);
+        return { values, stats: st };
+      }
+      /* ---------- SAP Where Used: HTML report matcher ---------- */
+      const sapRuns = {};   // results of the last report loaded per service part (kept in memory only)
+      const sNorm = (v) => String(v || "").replace(/\u00a0/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+      const sKey = (v) => sNorm(v).toLocaleUpperCase();
+      function parseSapReport(html) {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        // SAP "list" exports: every report line is one <tr>/<pre> line with | separators
+        const trLines = Array.from(doc.querySelectorAll("tr")).map((tr) => tr.textContent);
+        if (trLines.some(isSapHeaderLine)) return parseSapLines(trLines);
+        const bodyLines = (doc.body ? doc.body.textContent : "").split(/\r?\n/);
+        if (bodyLines.some(isSapHeaderLine)) return parseSapLines(bodyLines);
+        // text version with a line break after each block/cell, so "Material: xxxx" entries never run into each other
+        const textDoc = new DOMParser().parseFromString(html.replace(/<\/(p|div|td|th|tr|li|h[1-6])>|<br\s*\/?>/gi, "$&\n"), "text/html");
+        const bodyText = sNorm(textDoc.body ? (textDoc.body.innerText || textDoc.body.textContent) : textDoc.documentElement.textContent);
+        const req = [], seenReq = new Set(), re = /Material\s*:\s*([^\s\r\n]+)/gi;
+        let m;
+        while ((m = re.exec(bodyText)) !== null) {
+          const v = sNorm(m[1]).replace(/[;|,]+$/, "");
+          if (v && !seenReq.has(sKey(v))) { seenReq.add(sKey(v)); req.push(v); }
+        }
+        if (!req.length) throw new Error("Could not find any “Material: xxxx” entries. Make sure this is the SAP report that shows the Search Parameters.");
+        let dataTable = null, headerRow = null, matIdx = -1, compIdx = -1, descIdx = -1;
+        outer: for (const table of doc.querySelectorAll("table")) {
+          for (const tr of table.querySelectorAll("tr")) {
+            const cells = Array.from(tr.querySelectorAll(":scope > th, :scope > td")).map((c) => sNorm(c.innerText || c.textContent));
+            const mi = cells.findIndex((x) => sKey(x) === "MATERIAL"), ci = cells.findIndex((x) => sKey(x) === "COMPONENT");
+            if (mi >= 0 && ci >= 0) { dataTable = table; headerRow = tr; matIdx = mi; compIdx = ci; descIdx = cells.findIndex((x) => sKey(x) === "MATERIAL DESCRIPTION"); break outer; }
+          }
+        }
+        if (!dataTable) throw new Error("Could not find a table with both “Material” and “Component” columns.");
+        const recs = []; let passed = false;
+        for (const tr of dataTable.querySelectorAll("tr")) {
+          if (tr === headerRow) { passed = true; continue; }
+          if (!passed) continue;
+          const cells = Array.from(tr.querySelectorAll(":scope > th, :scope > td")).map((c) => sNorm(c.innerText || c.textContent));
+          if (cells.length <= Math.max(matIdx, compIdx)) continue;
+          const material = sNorm(cells[matIdx]), component = sNorm(cells[compIdx]);
+          if (!material || !component) continue;
+          recs.push({ material, component, description: descIdx >= 0 ? sNorm(cells[descIdx] || "") : "" });
+        }
+        return sapBuild(req, recs);
+      }
+      // groups report rows by style (material) and checks which styles contain every required component
+      function sapBuild(req, recs) {
+        const map = new Map();
+        recs.forEach((r) => {
+          const mk = sKey(r.material);
+          if (!map.has(mk)) map.set(mk, { material: r.material, description: r.description || "", components: new Set() });
+          const item = map.get(mk);
+          if (!item.description && r.description) item.description = r.description;
+          item.components.add(sKey(r.component));
+        });
+        const full = [], partial = [];
+        for (const item of map.values()) {
+          const matched = req.filter((c) => item.components.has(sKey(c))), missing = req.filter((c) => !item.components.has(sKey(c)));
+          if (!missing.length) full.push({ material: item.material, description: item.description });
+          else if (matched.length) partial.push({ material: item.material, description: item.description, matched: matched.length, missing });
+        }
+        return { req, rowCount: recs.length, full, partial };
+      }
+      // SAP list output copied as text (or saved as HTML, one <tr> per line): "|Level|Material|...|" rows
+      function parseSapLines(lines) {
+        const req = [], seen = new Set(), recs = []; let hdr = null;
+        for (const raw of lines) {
+          const line = String(raw).replace(/\u00a0/g, " ");
+          if (!hdr) {
+            const m = line.match(/Material\s*:\s*([^\s|]+)/i);
+            if (m) { const v = sNorm(m[1]).replace(/[;,]+$/, ""); if (v && !seen.has(sKey(v))) { seen.add(sKey(v)); req.push(v); } continue; }
+          }
+          if (line.indexOf("|") < 0) continue;
+          const cells = line.split("|").map(sNorm);
+          if (!hdr) {
+            const mi = cells.findIndex((x) => sKey(x) === "MATERIAL"), ci = cells.findIndex((x) => sKey(x) === "COMPONENT");
+            if (mi >= 0 && ci >= 0) hdr = { mi, ci, di: cells.findIndex((x) => sKey(x) === "MATERIAL DESCRIPTION") };
+            continue;
+          }
+          if (cells.length <= Math.max(hdr.mi, hdr.ci)) continue;
+          const material = cells[hdr.mi], component = cells[hdr.ci];
+          if (!material || !component || sKey(material) === "MATERIAL") continue;
+          recs.push({ material, component, description: hdr.di >= 0 ? cells[hdr.di] || "" : "" });
+        }
+        if (!req.length) throw new Error("Could not find any “Material: xxxx” lines. Make sure the copied report includes the Search Parameters at the top.");
+        if (!hdr) throw new Error("Could not find the table header with “Material” and “Component”. Make sure the copied report includes the column headings.");
+        return sapBuild(req, recs);
+      }
+      const isSapHeaderLine = (l) => /\|/.test(l) && /Material/i.test(l) && /Component/i.test(l);
+      function parseSapAuto(text) {
+        return String(text).trimStart().startsWith("<") ? parseSapReport(text) : parseSapLines(String(text).split(/\r?\n/));
+      }
+      function sapBlock(s) {
+        const run = sapRuns[s.id], o = { sapAppend: true, ...(s.azOpts || {}) }, a = s.sapAz, LIMIT = 300;
+        let h = `<div class="azwrap">
+          <div class="toolbar"><div><b>SAP Report Matcher</b></div></div>
+          <div class="azopts"><label><input type="checkbox" data-azopt="sapAppend" ${o.sapAppend ? "checked" : ""}> Add to existing styles (untick to replace them)</label></div>
+          <div class="pastebox dropzone" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste the SAP report, or drag and drop the saved .html file here."></div>
+          <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="sapPick">Choose file…</button><span class="hint">.html, .htm or .txt</span></div>
+          <input type="file" id="sapFile" accept=".html,.htm,.txt,text/html,text/plain" hidden>`;
+        if (a) h += `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles (<b>${a.total}</b> now in the table).</span></div>`;
+        if (run) {
+          h += `<div class="sapstats">
+            <div class="sapstat"><b>${run.req.length}</b>Required components</div><div class="sapstat"><b>${run.rowCount}</b>Rows read</div>
+            <div class="sapstat"><b>${run.full.length}</b>Full matches</div><div class="sapstat"><b>${run.partial.length}</b>Partial matches</div></div>
+            <div class="hint">Components from ${esc(run.file)}:</div>
+            <div class="saptags">${run.req.map((c) => `<span class="saptag">${esc(c)}</span>`).join("")}</div>
+            <div class="sapbar"><button class="btn sm ${run.tab === "full" ? "primary" : "ghost"}" data-act="sapTab" data-tab="full">Full matches</button>
+              <button class="btn sm ${run.tab === "partial" ? "primary" : "ghost"}" data-act="sapTab" data-tab="partial">Partial matches</button></div>`;
+          if (run.tab === "full") {
+            h += run.full.length ? `<div class="sapbar"><button class="btn primary sm" id="sapInsBtn" data-act="sapInsert">Insert ${run.sel.size} selected into table</button>
+              <button class="btn ghost sm" data-act="sapCopy">Copy selected</button>
+              <label><input type="checkbox" data-sapall ${run.sel.size === run.full.length ? "checked" : ""}> Select all</label></div>
+              <div class="table-wrap" style="max-height:300px"><table><thead><tr><th class="rn"></th><th>Style</th><th>Description</th></tr></thead><tbody>${run.full.slice(0, LIMIT).map((x, i) =>
+                `<tr style="cursor:auto"><td class="rn sapchk"><input type="checkbox" data-sapi="${i}" ${run.sel.has(i) ? "checked" : ""}></td><td>${esc(x.material)}</td><td>${esc(x.description)}</td></tr>`).join("")}</tbody></table></div>
+              ${run.full.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${run.full.length}. All ticked styles are still inserted.</div>` : ""}`
+              : `<div class="warn">No style contains every required component. Check that the report includes the full component list and data table.</div>`;
+          } else {
+            h += run.partial.length ? `<div class="table-wrap" style="max-height:300px"><table><thead><tr><th>Style</th><th>Description</th><th>Matched</th><th>Missing components</th></tr></thead><tbody>${run.partial.slice(0, LIMIT).map((x) =>
+              `<tr style="cursor:auto"><td>${esc(x.material)}</td><td>${esc(x.description)}</td><td>${x.matched} / ${run.req.length}</td><td>${esc(x.missing.join(", "))}</td></tr>`).join("")}</tbody></table></div>
+              ${run.partial.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${run.partial.length}.</div>` : ""}` : `<div class="hint">No partial matches found.</div>`;
+          }
+        }
+        return h + "</div>";
+      }
+      function analyzerBlock(s) {
+        const o = { hdr: true, single: true, append: true, ...(s.azOpts || {}) }, a = s.az;
+        const sum = a ? `<div class="azsum"><span>Last run ${esc(fmtDate(a.at))}: scanned <b>${a.cells}</b> cells, ${a.mode === "add" ? `added <b>${a.kept}</b> new values (<b>${a.total}</b> now in Styles)` : `kept <b>${a.kept}</b> unique values in Styles`}.
+          Skipped: ${a.numeric} numbers-only, ${a.endsX} ending in X, ${a.sn} starting with SN-, ${a.dupes} duplicates${a.inCol ? `, ${a.inCol} already in Styles` : ""}${a.spaces ? `, ${a.spaces} with spaces` : ""}${a.header ? ", header row" : ""}.</span></div>` : "";
+        return `<div class="azwrap">
+          <div class="toolbar"><div><b>Paste &amp; Analyze</b></div></div>
+          <div class="azopts">
+            <label><input type="checkbox" data-azopt="hdr" ${o.hdr ? "checked" : ""}> First row is a header (skip it)</label>
+            <label><input type="checkbox" data-azopt="append" ${o.append ? "checked" : ""}> Add to existing Styles column (untick to replace it)</label>
+            <label><input type="checkbox" data-azopt="single" ${o.single ? "checked" : ""}> Skip values with spaces (e.g. descriptions)</label>
+          </div>
+          <div class="pastebox azbox" contenteditable="true" data-placeholder="Click here and paste query results, or drag and drop the Excel / CSV file here."></div>
+          ${sum}</div>`;
+      }
+      function tableBlock(key, title, rows) {
+        const w = rect(rows);
+        const n = rows.slice(1).filter((r) => r.some((c) => String(c).trim())).length;
+        let h = `<div class="tblock" data-key="${key}">
+          <div class="toolbar"><div>${title ? `<b>${esc(title)}</b> ` : ""}<span class="count">${n} rows with data</span></div>
+            <div class="btns"><button class="btn ghost sm" data-act="addRow">+ Row</button><button class="btn ghost sm" data-act="addCol">+ Column</button><button class="btn ghost sm" data-act="clear">Clear table</button></div></div>
+          <div class="table-wrap"><table><thead><tr><th class="rn"></th>`;
+        for (let c = 0; c < w; c++) h += `<th><div class="hcell"><span class="hdr" contenteditable="${CE}" data-r="0" data-c="${c}">${esc(rows[0][c])}</span><button class="x" data-act="delCol" data-c="${c}" title="Delete column">×</button></div></th>`;
+        h += "</tr></thead><tbody>";
+        for (let r = 1; r < rows.length; r++) {
+          h += `<tr style="cursor:auto"><td class="rn"><button class="x" data-act="delRow" data-r="${r}" title="Delete row">×</button></td>`;
+          for (let c = 0; c < w; c++) h += `<td contenteditable="${CE}" data-r="${r}" data-c="${c}">${esc(rows[r][c])}</td>`;
+          h += "</tr>";
+        }
+        return h + "</tbody></table></div></div>";
+      }
+      function renderPane() {
+        const s = part(state.active), pane = $("pane");
+        if (state.tab !== "prodref") {
+          const label = tabDefs.find((x) => x[0] === state.tab)[1];
+          pane.innerHTML = (state.tab === "windchill" ? analyzerBlock(s) : state.tab === "sap" ? sapBlock(s) : "") + tableBlock(state.tab, label, s.data[state.tab]);
+          return;
+        }
+        const pages = parsePages(s.prodRefPage);
+        let h = `<div class="toolbar"><div><b>Product Reference Related Styles</b> <span class="count">${pages.length ? "Prod Ref Page: " + pages.join(", ") : ""}</span></div>
+          <button class="btn ghost sm" data-act="repull">↻ Re-pull from workbook</button></div>`;
+        if (!state.wb.hasProdRef) h += '<div class="warn">The "Prod Ref Related Styles" tab was not found in the workbook.</div>';
+        else if (!pages.length) h += '<div class="warn">This part has no Prod Ref Page in Service Parts, so nothing was pulled.</div>';
+        if (s.prodrefMissing && s.prodrefMissing.length) h += `<div class="warn">Page ${s.prodrefMissing.join(", ")} not found in the Prod Ref Related Styles tab.</div>`;
+        s.data.prodref.forEach((sec, i) => { h += tableBlock("prodref:" + i, `Page ${sec.page}${sec.title ? " - " + sec.title : ""}`, sec.rows); });
+        pane.innerHTML = h;
+      }
+      ["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => { if (e.dataTransfer && Array.prototype.includes.call(e.dataTransfer.types || [], "Files") && !e.target.closest(".azbox, .dropzone")) e.preventDefault(); }));
+      let sel = null;   // currently selected cell {key,r,c}
+      const cellEl = (key, r, c) => $("pane").querySelector(`.tblock[data-key="${key}"] [data-r="${r}"][data-c="${c}"]`);
+      function selectAll(el) { const rg = document.createRange(); rg.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(rg); }
+      function focusCell(key, r, c) { const el = cellEl(key, r, c); if (!el) return false; el.focus(); selectAll(el); return true; }
+      function caretInfo(el) {
+        const g = getSelection(); if (!g.rangeCount || !el.contains(g.anchorNode)) return null;
+        const rg = g.getRangeAt(0);
+        const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(rg.startContainer, rg.startOffset);
+        const post = document.createRange(); post.selectNodeContents(el); post.setStart(rg.endContainer, rg.endOffset);
+        return { collapsed: rg.collapsed, before: pre.toString(), after: post.toString() };
+      }
+      function saveCell(el, live) {
+        if (!el || !el.dataset || el.dataset.r === undefined || !el.isConnected) return;
+        const blk = el.closest(".tblock"); if (!blk) return;
+        const s = part(state.active), rows = getRows(s, blk.dataset.key), r = +el.dataset.r, c = +el.dataset.c;
+        if (!rows[r]) return;
+        const raw = el.innerText || "", v = raw.replace(/\s*\n\s*/g, " ").trim();
+        if (!live && v !== raw.replace(/\n+$/, "")) el.textContent = v;   // one cell = one value, no line breaks
+        if (rows[r][c] !== v) { rows[r][c] = v; markData(s); persist(); }
+      }
+      function bindPane() {
+        const pane = $("pane");
+        const isCell = (el) => el && el.dataset && el.dataset.r !== undefined && el.isContentEditable;
+        const snapshot = () => { const s = part(state.active), before = JSON.stringify({ d: s.data, m: s.prodrefMissing, a: s.az || null, sa: s.sapAz || null }); return () => { const o = JSON.parse(before); s.data = o.d; s.prodrefMissing = o.m; s.az = o.a || undefined; s.sapAz = o.sa || undefined; sel = null; persist(); renderPane(); }; };
+        function runAnalyze(grid) {
+          if (!grid.length) { toast("Nothing to analyze: the pasted data or file looks empty."); return; }
+          const s = part(state.active), o = { hdr: true, single: true, append: true, ...(s.azOpts || {}) }, rows = s.data.windchill;
+          const existing = o.append ? rows.slice(1).map((r) => String(r[2] || "").trim()).filter(Boolean) : [];
+          const res = analyzeStyles(grid, o.hdr, o.single, existing);
+          if (!res.values.length) {
+            toast(res.stats.inCol ? `Nothing new: all ${res.stats.inCol} matching values are already in Styles.` : "No matching values found. Check that the header option matches your data.");
+            return;
+          }
+          const merged = [];
+          const seen = new Set();
+          [...existing, ...res.values].forEach((v) => { const k = v.toUpperCase(); if (!seen.has(k)) { seen.add(k); merged.push(v); } });
+          merged.sort(cmpAZ);
+          const undo = snapshot();
+          while (rows[0].length < 3) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
+          const w = rows[0].length;
+          for (let r = 1; r < rows.length; r++) rows[r][2] = "";
+          merged.forEach((v, i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); rows[i + 1][2] = v; });
+          s.az = { ...res.stats, kept: res.values.length, total: merged.length, mode: o.append ? "add" : "replace", at: new Date().toISOString() };
+          markData(s); persist(); renderPane();
+          toast(o.append ? `Added ${res.values.length} new values. The Styles column now has ${merged.length}, sorted A to Z.` : `Styles column replaced with ${merged.length} unique values (sorted A to Z).`, undo);
+        }
+        async function analyzeFile(file) {
+          if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) { toast("Please drop an Excel (.xlsx, .xls) or .csv file."); return; }
+          try {
+            const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const grid = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" })
+              .map((r) => r.map((c) => String(c == null ? "" : c).replace(/\s*\n\s*/g, " ").trim()))
+              .filter((r) => r.some((c) => c));
+            runAnalyze(grid);
+          } catch (err) { toast("Couldn't read that file. Try saving it as .xlsx or .csv and drop it again."); }
+        }
+        const hasFiles = (e) => e.dataTransfer && Array.prototype.includes.call(e.dataTransfer.types || [], "Files");
+        const azTarget = (e) => e.target.closest && e.target.closest(".azbox, .dropzone");
+        pane.ondragover = (e) => { if (!hasFiles(e)) return; e.preventDefault(); const t = azTarget(e); pane.querySelectorAll(".azbox, .dropzone").forEach((x) => x.classList.toggle("drag", x === t)); };
+        pane.ondragleave = (e) => { if (!pane.contains(e.relatedTarget)) pane.querySelectorAll(".azbox, .dropzone").forEach((x) => x.classList.remove("drag")); };
+        pane.ondrop = (e) => {
+          if (!hasFiles(e)) return;
+          e.preventDefault(); pane.querySelectorAll(".azbox, .dropzone").forEach((x) => x.classList.remove("drag"));
+          const tg = azTarget(e);
+          if (!tg) { toast("Drop the file onto the box at the top of this tab."); return; }
+          const f = e.dataTransfer.files[0]; if (!f) return;
+          if (tg.classList.contains("dropzone")) analyzeSapFile(f); else analyzeFile(f);
+        };
+        function applySapData(data, label) {
+          const s = part(state.active);
+          sapRuns[s.id] = { file: label, ...data, sel: new Set(data.full.map((_, i) => i)), tab: "full" };
+          renderPane();
+          toast(`${data.full.length} full match${data.full.length === 1 ? "" : "es"} and ${data.partial.length} partial found.`);
+        }
+        function runSapText(text, label) {
+          if (!text || !text.trim()) { toast("Nothing to read: the pasted text or file is empty."); return; }
+          try { applySapData(parseSapAuto(text), label); } catch (err) { toast(esc(err.message || "Couldn't read that report.")); }
+        }
+        async function analyzeSapFile(file) {
+          if (!/\.(html?|txt)$/i.test(file.name)) { toast("Please choose the SAP report saved as .html, .htm or .txt."); return; }
+          try { runSapText(await file.text(), file.name); } catch (err) { toast("Couldn't read that file."); }
+        }
+        const sapPicks = (run) => [...run.sel].sort((x, y) => x - y).map((i) => run.full[i]);
+        function insertSap(s) {
+          const run = sapRuns[s.id]; if (!run) return;
+          const picks = sapPicks(run); if (!picks.length) { toast("Tick at least one style first."); return; }
+          const o = { sapAppend: true, ...(s.azOpts || {}) }, rows = s.data.sap;
+          while (rows[0].length < 4) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
+          const w = rows[0].length;
+          const existing = o.sapAppend ? rows.slice(1).filter((r) => String(r[2] || "").trim()).map((r) => [String(r[2]).trim(), String(r[3] || "").trim()]) : [];
+          const seen = new Set(existing.map((q) => q[0].toUpperCase())), add = [];
+          picks.forEach((x) => { const k = x.material.toUpperCase(); if (!seen.has(k)) { seen.add(k); add.push([x.material, x.description]); } });
+          if (!add.length) { toast("Nothing new: those styles are already in the table."); return; }
+          const undo = snapshot(), all = [...existing, ...add];
+          for (let r = 1; r < rows.length; r++) { rows[r][2] = ""; rows[r][3] = ""; }
+          all.forEach((q, i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); rows[i + 1][2] = q[0]; rows[i + 1][3] = q[1]; });
+          s.sapAz = { file: run.file, added: add.length, total: all.length, at: new Date().toISOString() };
+          markData(s); persist(); renderPane();
+          toast(o.sapAppend ? `Added ${add.length} styles to the table (${all.length} in total).` : `Table now has ${all.length} styles (old ones replaced).`, undo);
+        }
+        function copySap(s) {
+          const run = sapRuns[s.id]; if (!run) return;
+          const picks = sapPicks(run); if (!picks.length) { toast("Tick at least one style first."); return; }
+          const text = picks.map((x) => `${x.material}\t${x.description}`.replace(/[\r\n]+/g, " ")).join("\r\n");
+          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(`${picks.length} styles copied (Style and Description, no header).`), () => toast("Couldn't copy automatically."));
+        }
+        pane.onmousedown = (e) => { if (e.target.closest("[data-act]")) e.preventDefault(); };   // keep the selected cell while clicking + Row / + Column
+        pane.onclick = (e) => {
+          const b = e.target.closest("[data-act]"); if (!b) return;
+          const s = part(state.active), act = b.dataset.act;
+          if (act === "repull") {
+            const undo = snapshot(); pullProdRef(s); markData(s); sel = null; persist(); renderPane();
+            toast("Prod Ref pages re-pulled from the workbook.", undo); return;
+          }
+          if (act === "sapPick") { const f = $("sapFile"); if (f) f.click(); return; }
+          if (act === "sapTab") { const r = sapRuns[s.id]; if (r) { r.tab = b.dataset.tab; renderPane(); } return; }
+          if (act === "sapInsert") { insertSap(s); return; }
+          if (act === "sapCopy") { copySap(s); return; }
+          if (isCell(document.activeElement)) saveCell(document.activeElement);   // keep what was just typed before the table changes
+          const key = b.closest(".tblock").dataset.key, rows = getRows(s, key), w = rect(rows);
+          const ae = document.activeElement, aeBlk = isCell(ae) && ae.closest(".tblock");
+          const cur = aeBlk && aeBlk.dataset.key === key ? { r: +ae.dataset.r, c: +ae.dataset.c } : sel && sel.key === key ? sel : null;
+          const here = cur && cur.r < rows.length && cur.c < w ? cur : null;
+          let focus = null;
+          if (act === "addRow") {
+            const at = here ? here.r + 1 : rows.length;           // directly below the selected cell
+            rows.splice(at, 0, Array(w).fill("")); focus = [at, here ? here.c : 0];
+          } else if (act === "addCol") {
+            const at = here ? here.c + 1 : w;                      // directly right of the selected cell
+            rows.forEach((r, i) => r.splice(at, 0, i === 0 ? "Column " + (w + 1) : ""));
+            focus = [here ? here.r : 1, at];
+          } else {
+            const undo = snapshot();
+            if (act === "delRow") rows.splice(+b.dataset.r, 1);
+            else if (act === "delCol") {
+              if (w <= 1) { toast("A table needs at least one column."); return; }
+              rows.forEach((r) => r.splice(+b.dataset.c, 1));
+            } else if (act === "clear") { setRows(s, key, [rows[0], ...blankRows(w)]); if (key === "windchill") s.az = undefined; if (key === "sap") s.sapAz = undefined; }
+            sel = null; toast("Done.", undo);
+          }
+          markData(s); persist(); renderPane();
+          if (focus) focusCell(key, focus[0], focus[1]);
+        };
+        pane.onchange = (e) => {
+          const t = e.target;
+          if (t.id === "sapFile") { const f = t.files && t.files[0]; if (f) analyzeSapFile(f); t.value = ""; return; }
+          const run = sapRuns[state.active];
+          if (run && t.dataset && (t.dataset.sapi !== undefined || t.dataset.sapall !== undefined)) {
+            if (t.dataset.sapall !== undefined) { run.sel = t.checked ? new Set(run.full.map((_, i) => i)) : new Set(); pane.querySelectorAll("[data-sapi]").forEach((x) => { x.checked = t.checked; }); }
+            else if (t.checked) run.sel.add(+t.dataset.sapi); else run.sel.delete(+t.dataset.sapi);
+            const btn = $("sapInsBtn"); if (btn) btn.textContent = `Insert ${run.sel.size} selected into table`;
+            const all = pane.querySelector("[data-sapall]"); if (all) all.checked = run.sel.size === run.full.length;
+            return;
+          }
+          if (!t.dataset || !t.dataset.azopt) return;
+          const s = part(state.active); s.azOpts = { hdr: true, single: true, append: true, ...(s.azOpts || {}) };
+          s.azOpts[t.dataset.azopt] = t.checked; persist();
+        };
+        pane.addEventListener("focusin", (e) => {
+          const el = e.target; if (!isCell(el)) return;
+          const blk = el.closest(".tblock");
+          sel = { key: blk.dataset.key, r: +el.dataset.r, c: +el.dataset.c };
+          setTimeout(() => { if (document.activeElement === el && getSelection().isCollapsed) selectAll(el); }, 0);   // Excel-like: typing replaces
+        });
+        pane.addEventListener("keydown", (e) => {   // the SAP box only receives pasted/dropped reports, not typing
+          const t = e.target;
+          if (t.classList && t.classList.contains("dropzone") && !(e.ctrlKey || e.metaKey) && e.key !== "Tab") e.preventDefault();
+        });
+        pane.addEventListener("focusout", (e) => { if (isCell(e.target)) saveCell(e.target); });
+        pane.addEventListener("input", (e) => { if (isCell(e.target)) saveCell(e.target, true); });   // keep typed text saved as you type
+        pane.ondblclick = (e) => { const el = e.target; if (!isCell(el)) return; const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const g = getSelection(); g.removeAllRanges(); g.addRange(rg); };
+        pane.onkeydown = (e) => {
+          const el = e.target; if (!isCell(el)) return;
+          const blk = el.closest(".tblock"), key = blk.dataset.key, r = +el.dataset.r, c = +el.dataset.c;
+          const rows = getRows(part(state.active), key);
+          const go = (nr, nc) => { e.preventDefault(); saveCell(el); if (nr >= 0 && nr < rows.length && nc >= 0 && nc < rows[0].length) focusCell(key, nr, nc); };
+          if (e.key === "Enter") {
+            if (e.shiftKey) return go(r - 1, c);
+            return go(r + 1, c);
+          }
+          if (e.key === "Tab") {
+            let nr = r, nc = c + (e.shiftKey ? -1 : 1);
+            if (nc >= rows[0].length) { nc = 0; nr++; } else if (nc < 0) { nc = rows[0].length - 1; nr--; }
+            return go(nr, nc);
+          }
+          if (e.key === "Escape") { e.preventDefault(); el.textContent = rows[r][c] || ""; selectAll(el); return; }
+          if (e.key === "F2") { e.preventDefault(); const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const g = getSelection(); g.removeAllRanges(); g.addRange(rg); return; }
+          if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+          const ci = caretInfo(el), free = !ci || !ci.collapsed;
+          if (e.key === "ArrowLeft" && (free || ci.before === "")) go(r, c - 1);
+          else if (e.key === "ArrowRight" && (free || ci.after === "")) go(r, c + 1);
+          else if (e.key === "ArrowUp" && (free || !ci.before.includes("\n"))) go(r - 1, c);
+          else if (e.key === "ArrowDown" && (free || !ci.after.includes("\n"))) go(r + 1, c);
+        };
+        pane.onpaste = (e) => {
+          const el = e.target, txt = (e.clipboardData || window.clipboardData).getData("text");
+          const gridPaste = (key, incoming, here) => {
+            const s = part(state.active), rows = getRows(s, key);
+            const trial = JSON.parse(JSON.stringify(rows)), res = applyPaste(trial, incoming, here && here.r < rows.length ? here : null);
+            if (res.error) { toast(res.error); return; }
+            const undo = snapshot();
+            setRows(s, key, trial);
+            markData(s); persist(); renderPane(); toast(res.msg, undo);
+          };
+          if (el.classList && el.classList.contains("dropzone")) {
+            e.preventDefault();
+            toast("Reading the SAP report…");
+            setTimeout(() => runSapText(txt, "Pasted report"), 30);
+            return;
+          }
+          if (el.classList && el.classList.contains("azbox")) {
+            e.preventDefault();
+            runAnalyze(parseTSV(txt));
+            return;
+          }
+          if (el.classList && el.classList.contains("pastebox")) {
+            e.preventDefault();
+            const incoming = parseTSV(txt);
+            if (!incoming.length) return;
+            const key = el.closest(".tblock").dataset.key;
+            gridPaste(key, incoming, sel && sel.key === key ? sel : null);
+          } else if (isCell(el)) {
+            e.preventDefault();
+            const grid = parseTSV(txt);
+            const single = grid.length <= 1 && (grid[0] || []).length <= 1;
+            if (single || el.classList.contains("hdr")) {   // one value (or a header cell): stays in this cell, never a block of text
+              document.execCommand("insertText", false, grid.map((r) => r.join(" ")).join(" "));
+            } else {                                          // several rows/columns: spread into separate cells from this cell
+              gridPaste(el.closest(".tblock").dataset.key, grid, { r: +el.dataset.r, c: +el.dataset.c });
+            }
+          }
+        };
+      }
+
+      /* ---------- View Excel: read-only copy of the original workbook, tab to tab, with search ---------- */
+      const XL_ROW = 24;
+      const xlv = { wb: null, buf: null, sheet: null, grids: {}, q: "", only: false, matches: {}, cur: 0, names: [] };
+      function xlvGrid(name) {
+        if (xlv.grids[name]) return xlv.grids[name];
+        const ws = xlv.wb.Sheets[name];
+        let rows = [], c0 = 0, r0 = 0;
+        if (ws && ws["!ref"]) {
+          const rg = XLSX.utils.decode_range(ws["!ref"]); c0 = rg.s.c; r0 = rg.s.r;
+          rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "", blankrows: true });
+        }
+        const ncols = Math.min(200, rows.reduce((m, r) => Math.max(m, r.length), 0));
+        const widths = [];
+        for (let c = 0; c < ncols; c++) {
+          let mx = 3;
+          for (let r = 0; r < Math.min(rows.length, 300); r++) mx = Math.max(mx, String(rows[r][c] == null ? "" : rows[r][c]).length);
+          widths.push(Math.min(320, Math.max(56, mx * 7 + 18)));
+        }
+        return (xlv.grids[name] = { rows, c0, r0, ncols, widths });
+      }
+      function xlvSearch() {
+        const q = xlv.q.trim().toLowerCase(); xlv.matches = {};
+        if (!q) return;
+        xlv.names.forEach((n) => {
+          const g = xlvGrid(n), m = [];
+          g.rows.forEach((row, i) => { for (let c = 0; c < row.length; c++) if (String(row[c]).toLowerCase().includes(q)) { m.push(i); break; } });
+          xlv.matches[n] = m;
+        });
+      }
+      function xlvTabs() {
+        const q = xlv.q.trim();
+        $("xlvTabs").innerHTML = xlv.names.map((n) => {
+          const c = (xlv.matches[n] || []).length;
+          return `<button class="xlv-tab ${n === xlv.sheet ? "on" : ""}" data-sheet="${esc(n)}">${esc(n)}${q ? `<span class="bd ${c ? "" : "zero"}">${c}</span>` : ""}</button>`;
+        }).join("");
+      }
+      function xlvList() {
+        const g = xlvGrid(xlv.sheet), q = xlv.q.trim();
+        return xlv.only && q ? (xlv.matches[xlv.sheet] || []) : null;   // null = every row
+      }
+      function xlvDraw() {
+        const g = xlvGrid(xlv.sheet), body = $("xlvBody"), q = xlv.q.trim().toLowerCase();
+        const list = xlvList(), total = list ? list.length : g.rows.length;
+        const H = body.clientHeight || 600, st = body.scrollTop;
+        const first = Math.max(0, Math.floor(st / XL_ROW) - 12), last = Math.min(total, Math.ceil((st + H) / XL_ROW) + 12);
+        const curRow = (xlv.matches[xlv.sheet] || [])[xlv.cur];
+        const colsHead = Array.from({ length: g.ncols }, (_, c) => `<th>${XLSX.utils.encode_col(g.c0 + c)}</th>`).join("");
+        let h = `<table style="width:${56 + g.widths.reduce((a, b) => a + b, 0)}px"><colgroup><col style="width:56px">${g.widths.map((w) => `<col style="width:${w}px">`).join("")}</colgroup>
+          <thead><tr><th class="rn"></th>${colsHead}</tr></thead><tbody>`;
+        if (first > 0) h += `<tr style="height:${first * XL_ROW}px"><td colspan="${g.ncols + 1}" style="border:0"></td></tr>`;
+        for (let k = first; k < last; k++) {
+          const ri = list ? list[k] : k, row = g.rows[ri] || [];
+          let tds = "";
+          for (let c = 0; c < g.ncols; c++) {
+            const v = row[c] == null ? "" : String(row[c]);
+            tds += `<td class="${q && v && v.toLowerCase().includes(q) ? "hit" : ""}">${esc(v)}</td>`;
+          }
+          h += `<tr class="${ri === curRow ? "cur" : ""}"><td class="rn">${g.r0 + ri + 1}</td>${tds}</tr>`;
+        }
+        if (last < total) h += `<tr style="height:${(total - last) * XL_ROW}px"><td colspan="${g.ncols + 1}" style="border:0"></td></tr>`;
+        body.innerHTML = h + "</tbody></table>";
+        const n = (xlv.matches[xlv.sheet] || []).length;
+        $("xlvCount").textContent = q ? (n ? `${xlv.cur + 1} / ${n} in this tab` : "No match in this tab") : `${g.rows.length} rows`;
+      }
+      function xlvJump() {
+        const m = xlv.matches[xlv.sheet] || [], body = $("xlvBody");
+        if (!m.length) { body.scrollTop = 0; xlvDraw(); return; }
+        const list = xlvList(), target = m[xlv.cur], pos = list ? list.indexOf(target) : target;
+        body.scrollTop = Math.max(0, pos * XL_ROW - (body.clientHeight || 600) / 3);
+        xlvDraw();
+      }
+      function xlvStep(d) {
+        const m = xlv.matches[xlv.sheet] || []; if (!m.length) return;
+        xlv.cur = (xlv.cur + d + m.length) % m.length; xlvJump();
+      }
+      function xlvSwitch(name) { xlv.sheet = name; xlv.cur = 0; xlvTabs(); xlvJump(); }
+      function openExcelView() {
+        if (!origBuf) { toast("The original Excel file isn't stored for this workbook (sample data), so there is nothing to show. Upload the Excel file to use View Excel."); return; }
+        try {
+          if (xlv.buf !== origBuf) { xlv.wb = XLSX.read(origBuf, { type: "array", cellNF: true }); xlv.buf = origBuf; xlv.grids = {}; xlv.matches = {}; xlv.sheet = null; }
+        } catch (e) { toast("Couldn't open the original Excel file."); return; }
+        const hidden = new Set(((xlv.wb.Workbook && xlv.wb.Workbook.Sheets) || []).map((x, i) => (x.Hidden ? xlv.wb.SheetNames[i] : null)).filter(Boolean));
+        xlv.names = xlv.wb.SheetNames.filter((n) => !hidden.has(n));
+        if (!xlv.names.includes(xlv.sheet)) xlv.sheet = xlv.names[0];
+        let el = $("xlv");
+        if (!el) {
+          el = document.createElement("div"); el.id = "xlv"; el.className = "xlv hidden";
+          el.innerHTML = `<div class="xlv-top"><div><h3 id="xlvTitle"></h3><div class="sub">Read-only view of the original Excel file, exactly as uploaded</div></div><span class="grow"></span>
+            <input type="text" id="xlvQ" placeholder="Find a service part / any text…" autocomplete="off">
+            <button class="btn ghost sm" id="xlvPrev" title="Previous match">▲</button><button class="btn ghost sm" id="xlvNext" title="Next match (Enter)">▼</button>
+            <span class="sub" id="xlvCount"></span>
+            <label><input type="checkbox" id="xlvOnly"> Show matching rows only</label>
+            <button class="btn secondary sm" id="xlvClose">Close ✕</button></div>
+            <div class="xlv-body" id="xlvBody"></div><div class="xlv-tabs" id="xlvTabs"></div>`;
+          document.body.appendChild(el);
+          let t = null;
+          $("xlvQ").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { xlv.q = e.target.value; xlv.cur = 0; xlvSearch(); xlvTabs(); xlvJump(); }, 250); };
+          $("xlvQ").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); xlvStep(e.shiftKey ? -1 : 1); } };
+          $("xlvNext").onclick = () => xlvStep(1); $("xlvPrev").onclick = () => xlvStep(-1);
+          $("xlvOnly").onchange = (e) => { xlv.only = e.target.checked; xlv.cur = 0; xlvJump(); };
+          $("xlvClose").onclick = closeExcelView;
+          $("xlvTabs").onclick = (e) => { const b = e.target.closest("[data-sheet]"); if (b) xlvSwitch(b.dataset.sheet); };
+          $("xlvBody").onscroll = () => { cancelAnimationFrame(xlv.raf); xlv.raf = requestAnimationFrame(xlvDraw); };
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("xlv").classList.contains("hidden")) closeExcelView(); });
+        }
+        $("xlvTitle").textContent = state.wb.name;
+        const pre = state.selected || "";   // the service part chosen in the summary table, if any
+        if (pre && !xlv.q) { xlv.q = pre; }
+        $("xlvQ").value = xlv.q; $("xlvOnly").checked = xlv.only;
+        el.classList.remove("hidden"); document.body.style.overflow = "hidden";
+        xlv.cur = 0; xlvSearch(); xlvTabs(); xlvJump();
+        if (xlv.q) { const first = xlv.names.find((n) => (xlv.matches[n] || []).length); if (first && !(xlv.matches[xlv.sheet] || []).length) xlvSwitch(first); }
+      }
+      function closeExcelView() { const el = $("xlv"); if (el) el.classList.add("hidden"); document.body.style.overflow = ""; }
+
+      /* ---------- Download Excel ---------- */
+      function putTable(ws, rows, r0, c0) {
+        const t = rows.map((r) => [...r]);
+        while (t.length > 1 && t[t.length - 1].every((c) => !String(c).trim())) t.pop();
+        XLSX.utils.sheet_add_aoa(ws, t.map((r) => r.map((c) => (String(c) === "" ? null : String(c)))), { origin: { r: r0, c: c0 } });
+      }
+      function clearRange(ws, r1, c1, r2, c2) { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) delete ws[XLSX.utils.encode_cell({ r, c })]; }
+      function updateServiceParts(wb, parts) {
+        const ws = wb.Sheets[wb.SheetNames.find(isServicePartsName)];
+        const ref = XLSX.utils.decode_range(ws["!ref"] || "A1:A1"), hdr = {};
+        for (let c = ref.s.c; c <= ref.e.c; c++) { const cell = ws[XLSX.utils.encode_cell({ r: ref.s.r, c })]; if (cell) hdr[norm(cell.v)] = c; }
+        let next = ref.e.c + 1;
+        const col = (aliases, label) => {
+          for (const a of aliases) if (hdr[a] !== undefined) return hdr[a];
+          const c = next++; ws[XLSX.utils.encode_cell({ r: ref.s.r, c })] = { t: "s", v: label }; hdr[aliases[0]] = c; return c;
+        };
+        const cId = hdr.partnumber ?? hdr.material;
+        const cAsg = col(["assignedto", "assignee"], "Assigned To"), cSt = col(["status"], "Status"),
+          cSA = col(["startedat"], "Started At"), cCA = col(["completedat"], "Completed At"),
+          cLU = col(["lastupdated"], "Last Updated"), cDu = col(["duration"], "Duration");
+        const put = (r, c, v) => { const a = XLSX.utils.encode_cell({ r, c }); if (v === "" || v == null) delete ws[a]; else ws[a] = { t: "s", v: String(v) }; };
+        for (let r = ref.s.r + 1; r <= ref.e.r; r++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c: cId })]; if (!cell) continue;
+          const p = parts.find((x) => x.id === String(cell.v).trim()); if (!p) continue;
+          put(r, cAsg, p.assignee); put(r, cSt, p.status); put(r, cSA, stamp(p.startedAt)); put(r, cCA, stamp(p.completedAt));
+          put(r, cLU, p.updated ? fmtDate(p.updated) : "");
+          put(r, cDu, p.status === "Completed" && p.startedAt && p.completedAt ? fmtDuration(Math.max(0, new Date(p.completedAt) - new Date(p.startedAt))) : "");
+        }
+        ws["!ref"] = XLSX.utils.encode_range({ s: ref.s, e: { r: ref.e.r, c: next - 1 } });
+      }
+      function writeStyleSheet(wb, p, tplName) {
+        let ws = wb.Sheets[p.id.slice(0, 31)];
+        if (!ws) {
+          ws = tplName ? structuredClone(wb.Sheets[tplName]) : XLSX.utils.aoa_to_sheet([[]]);
+          XLSX.utils.book_append_sheet(wb, ws, p.id.slice(0, 31));
+          if (ws.B1) ws.B1.v = p.id;
+          if (ws.B2) ws.B2.v = p.plant || "Not Found";
+        }
+        const d = p.data;
+        putTable(ws, d.results, 6, 0);                                   // A7
+        clearRange(ws, 6, 4, 8, 8); putTable(ws, d.windchill, 6, 4);     // E7
+        clearRange(ws, 6, 10, 8, 13); putTable(ws, d.sap, 6, 10);        // K7
+        clearRange(ws, 8, 15, 9, 17);                                    // P9:R10 placeholders
+        let r = 8;
+        d.prodref.forEach((sec) => {
+          XLSX.utils.sheet_add_aoa(ws, [["Page " + sec.page, sec.title || null]], { origin: { r, c: 15 } });
+          putTable(ws, sec.rows, r + 1, 15);
+          const body = sec.rows.slice(1); while (body.length && body[body.length - 1].every((c) => !String(c).trim())) body.pop();
+          r += 2 + body.length + 1;
+        });
+      }
+      function downloadExcel() {
+        const wbs = state.wb;
+        try {
+          let wb, tpl = null;
+          if (origBuf) {
+            wb = XLSX.read(origBuf, { type: "array", cellNF: true, cellStyles: true });
+            tpl = wb.SheetNames.find(isTemplateName) || null;
+          } else {
+            wb = XLSX.utils.book_new();
+            const pr = [[]];
+            Object.values(wbs.prodRefPages || {}).sort((a, b) => a.page - b.page).forEach((pg) => {
+              pr.push(["", `Page : ${pg.page}${pg.title ? " - " + pg.title : ""}`]);
+              pg.rows.forEach((r) => pr.push(["", ...r])); pr.push([]);
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pr), "Prod Ref Related Styles");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["PartNumber", "Description", "Plant", "Prod Ref Page", "Assigned To"],
+              ...wbs.parts.map((p) => [p.id, p.description, p.plant, p.prodRefPage, p.assignee])]), "Service Parts");
+          }
+          updateServiceParts(wb, wbs.parts);
+          wbs.parts.forEach((p) => { if (p.data && (origBuf ? p.created || p.edited : true)) writeStyleSheet(wb, p, tpl); });
+          wb.Workbook = wb.Workbook || {}; wb.Workbook.CalcPr = { fullCalcOnLoad: true };
+          const out = wbs.name.replace(/\.xlsx?$/i, "") + "_updated.xlsx";
+          XLSX.writeFile(wb, out);
+          toast(origBuf ? `Downloaded <code>${esc(out)}</code>.` : `Downloaded <code>${esc(out)}</code>. The original file isn't in memory (sample data or a reload), so this is a rebuilt workbook. Re-upload the original for a closer copy.`);
+        } catch (err) { toast("Could not build the Excel file: " + esc(err.message)); }
+      }
+
+      function render() {
+        if (!state.wb) state.view = "landing";
+        if (state.view === "landing") renderLanding();
+        else if (state.view === "summary") renderSummary();
+        else renderAnalysis();
+      }
+      async function init() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem("pdw-state-v4") || "null"); } catch (e) {}
+        try {   // one-time move of the old single-workbook save into the library, so earlier work isn't lost
+          const old = JSON.parse(localStorage.getItem("pdw-state-v3") || "null");
+          if (old && old.wb) {
+            const id = newId(), { wb, ...ui } = old, buf = await idbGet("orig");
+            await saveEntry(id, wb, buf, null);
+            saved = { ...ui, libId: id, libAddedAt: new Date().toISOString() };
+          }
+          localStorage.removeItem("pdw-state-v3");
+        } catch (e) {}
+        if (saved) state = { ...state, ...saved, wb: null };
+        if (state.libId) {
+          const rec = await idbGet("wb:" + state.libId);
+          if (rec && rec.wb) { state.wb = rec.wb; origBuf = rec.buf || null; } else state.libId = null;
+        }
+        state.view = !state.wb ? "landing" : state.view === "analysis" ? "analysis" : "summary";
+        persist();
+        render();
+      }
+      init();
+    </script>
+  </body>
+</html>
