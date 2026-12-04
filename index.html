@@ -297,8 +297,25 @@
       }
     
       .layout{display:block;min-height:0}
-      main{max-width:1180px;margin:0 auto;padding:24px 30px}
-      .landing{max-width:760px;margin:9vh auto 0}
+      main{max-width:none;margin:0;padding:20px 28px}
+      .landing-wrap{max-width:none;margin:0;display:flex;flex-direction:column;gap:18px;padding:0}
+      .landing-wrap .panel{margin:0;padding:24px 26px}
+      .landing{max-width:none;margin:0}
+      .landing-wrap .table-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 240px)}
+      .landing-wrap table{width:100%}
+      .upload-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border:2px dashed #c3d3e8 !important;background:#f8fbff !important;transition:background .15s,border-color .15s}
+      .upload-card.drag{background:#e6f0ff !important;border-color:#1769e0 !important}
+      .upload-card h1{margin:0 0 4px;font-size:20px}
+      .upload-card .hint{margin:0}
+      .upload-card .btn{padding:11px 26px;font-size:15px;cursor:pointer}
+      .landing-wrap table{margin:0}
+      .landing-wrap th{background:#f3f6fa;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#5b6b80;white-space:nowrap}
+      .landing-wrap td{vertical-align:middle;padding:12px 14px}
+      .lib-name{font-weight:700;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .lib-actions{display:flex;gap:8px;justify-content:flex-end}
+      .lib-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+      .lib-head b{font-size:17px}
+      .lib-empty{border:1.5px dashed #cfd9e6;border-radius:10px;padding:26px 16px;text-align:center;color:#6b7a90;font-size:14px;background:#f8fafd}
       .landing h1{margin:0 0 6px;font-size:24px}
       .linkbtn{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:12px;margin-top:10px;text-decoration:underline}
       .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
@@ -373,6 +390,21 @@
       .azopts{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin:6px 0 8px}
       .azopts label{display:flex;align-items:center;gap:6px;cursor:pointer}
       .azopts input{width:auto;min-width:0}
+      .wcsrc{margin:12px 0 0}
+      .wcrow{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:1px solid #dfe5ee;border-radius:8px;margin-bottom:6px;background:#fff}
+      .wcrow input{width:auto;min-width:0;margin-top:3px}
+      .wcrow .nm{font-weight:600;font-size:13px}
+      .wcrow .grow{flex:1}
+      .wcres{margin:12px 0 0;padding:12px 14px;border:1px solid #9cc2f5;background:#f3f8ff;border-radius:10px}
+      .wcres .saptags{max-height:150px;overflow:auto}
+      .rsel{--t:0 0 0 0 transparent;--b:0 0 0 0 transparent;--l:0 0 0 0 transparent;--r:0 0 0 0 transparent;background:#e3eeff !important;box-shadow:var(--t),var(--b),var(--l),var(--r)}
+      .rsel.rt{--t:inset 0 2px 0 #1769e0}
+      .rsel.rb{--b:inset 0 -2px 0 #1769e0}
+      .rsel.rl{--l:inset 2px 0 0 #1769e0}
+      .rsel.rr{--r:inset -2px 0 0 #1769e0}
+      .xr-drag,.xr-drag *{user-select:none !important;-webkit-user-select:none !important}
+      .wchead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 6px;font-size:13px}
+      .wctext{width:100%;padding:10px 12px;border:1px solid #cbd5df;border-radius:8px;font:13px Consolas,"Segoe UI",monospace;resize:vertical;margin-bottom:10px;background:#fff}
       .azsum{font-size:13px;margin-top:10px;color:#4a5b70;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
       .tblock{margin-bottom:22px}
       .tblock h3{margin:0 0 8px;font-size:15px}
@@ -387,6 +419,8 @@
       .rn{width:28px;min-width:28px;padding:4px;text-align:center;white-space:nowrap}
       .dur{color:#12805c;font-weight:600}
       .toast button{margin-left:12px;background:#fff;color:#102a43;border:0;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer}
+      .disc{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:#fdecea;border:1px solid #f3b4ae;color:#8a1c12;padding:9px 14px;border-radius:8px;margin:0 0 14px;font-size:13px}
+      .disc b{text-transform:uppercase;letter-spacing:.04em}
       .warn{background:#fff8df;border:1px solid #f0d67a;color:#6b5313;padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:13px}
 
       td[data-r]:focus{outline:2px solid #1769e0;outline-offset:-2px;background:#f4f9ff}
@@ -405,7 +439,7 @@
   <body>
     <header>
       <div class="brand">Product Reference <span>Related Styles Analysis</span></div>
-      <div class="user">Prototype • data saved in this browser</div>
+      
     </header>
     <div class="layout"><main id="app"></main></div>
     <div id="toast" class="toast"></div>
@@ -542,34 +576,6 @@
       }
       /* ---------- end smart paste ---------- */
 
-      const demoParts = [
-        ["1075060001SR","Back Shell Assembly","8900","","Not Started",false,"1"],
-        ["1075060002SR","Back Shell Assembly","8900","Amira","Completed",true,"2,3"],
-        ["1075077001SR","Lumbar Assembly","8900","Julian","In Progress",true,"1,5"],
-        ["1075090001SR","Back Frame Assembly, Air Backrest, 3D Microknit","8900","","Not Started",false,"2"],
-        ["1117707001SR","Casters - Dual Wheel, 65mm, Soft, Roll Control, Anti-Noise","8900","","On Hold",false,"3"],
-        ["1370407001SR","Cylinder - Pneumatic, Top Activated, 8in, Stool only","4500","","Not Started",false,"1,2"],
-      ];
-      function demoWorkbook() {
-        const parts = demoParts.map(([id,description,plant,assignee,status,exists,prodRefPage]) => ({
-          id,description,plant,assignee,status,prodRefPage,updated:"",
-          startedAt: status === "Completed" ? "2026-10-12T09:00" : status === "In Progress" ? "2026-10-14T09:12" : "",
-          completedAt: status === "Completed" ? "2026-10-13T16:33" : "",
-          data: exists ? defaultData() : null, prodrefPulled: false, prodrefMissing: [],
-        }));
-        return {
-          name: "482 Amia.xlsx", hasProdRef: true, hasTemplate: true,
-          sheets: ["Prod Ref Related Styles", "Service Parts", "{Material Numer}", ...parts.filter((p) => p.data).map((p) => p.id)],
-          prodRefPages: {
-            1: { page: 1, title: "Directory - Seating", rows: [["Style Number","LOE","LMAD"],["123ABC","",""],["123UIJK","01-29-13","01-29-13"]] },
-            2: { page: 2, title: "Back Without Headrest", rows: [["Style Number","LOE","LMAD"],["","",""]] },
-            3: { page: 3, title: "Arms and Armless", rows: [["Style Number","LOE","LMAD"],["78HBJKNMV","10-20-24","12-08-24"]] },
-            5: { page: 5, title: "Base and Casters", rows: [["Style Number","LOE","LMAD"],["43E5VGBJH","10-20-24","12-08-24"]] },
-          },
-          parts,
-        };
-      }
-
       /* ---------- Saved workbook library (IndexedDB) + auto-save ---------- */
       // IndexedDB "meta:<id>" = small info for the list; "wb:<id>" = { wb: parsed workbook + all work progress, buf: original file bytes }.
       // localStorage only keeps light UI state (which workbook / page is open).
@@ -659,51 +665,44 @@
       /* ---------- Step 1: Landing ---------- */
       function renderLanding() {
         app().innerHTML = `
-          <section class="panel landing">
-            <h1>Workbook Source</h1>
-            <div class="status" style="margin:0 0 14px">Paste a SharePoint link or upload the Excel workbook to begin.</div>
-            <div class="connect-grid">
-              <input id="shareUrl" placeholder="SharePoint URL" />
-              <button class="btn primary" id="connectBtn">Read Workbook</button>
-              <label class="btn secondary" style="text-align:center">Upload Excel<input type="file" id="fileInput" accept=".xlsx,.xls" hidden /></label>
+          <div class="landing-wrap">
+          <section class="panel landing upload-card" id="uploadCard">
+            <div>
+              <h1>Add a workbook</h1>
+              <div class="hint">Drag and drop the Excel file here, or use the Upload button. Every workbook you add is saved below, so you can reopen it anytime.</div>
+              <div id="sourceStatus" class="status" style="margin-top:10px"></div>
             </div>
-            <div id="sourceStatus" class="status"></div>
-            <div id="linkNotice" class="notice"></div>
-            <button class="linkbtn" id="demoBtn">Load sample data (prototype only)</button>
+            <label class="btn primary">Upload Excel<input type="file" id="fileInput" accept=".xlsx,.xls" hidden /></label>
           </section>
           <section class="panel">
-            <div class="toolbar"><div><b>Saved workbooks</b> <span class="count" id="libCount"></span></div></div>
+            <div class="lib-head"><b>Saved workbooks</b> <span class="count" id="libCount"></span></div>
             <div id="library"><div class="hint">Loading…</div></div>
-          </section>`;
-        $("fileInput").onchange = async (e) => {
-          const f = e.target.files[0]; if (!f) return;
+          </section>
+          </div>`;
+        const loadExcel = async (f) => {
+          if (!f) return;
+          if (!/\.xlsx?$/i.test(f.name)) { setStatus("Please choose an Excel file (.xlsx or .xls).", true); return; }
           try { const buf = await f.arrayBuffer(); await importWorkbook(XLSX.read(buf, { type: "array", cellNF: true }), f.name, buf); }
           catch (err) { setStatus("Could not read workbook: " + err.message, true); }
         };
-        $("connectBtn").onclick = () => {
-          const n = $("linkNotice"); n.style.display = "block";
-          n.textContent = $("shareUrl").value.trim()
-            ? "A SharePoint link needs Microsoft 365 sign-in. This prototype can't use your company login, so please use Upload Excel for now. The production version will read the workbook through Microsoft Graph."
-            : "Paste a SharePoint Excel link first, or use Upload Excel for this prototype.";
-        };
-        $("demoBtn").onclick = async () => {
-          const dw = demoWorkbook(), found = (await idbMetas()).find((m) => m.name === dw.name);
-          if (found) return openSaved(found.id);
-          await adoptWorkbook(dw, null);
-        };
+        $("fileInput").onchange = (e) => { loadExcel(e.target.files[0]); e.target.value = ""; };
+        const card = $("uploadCard");
+        ["dragenter", "dragover"].forEach((t) => card.addEventListener(t, (e) => { e.preventDefault(); card.classList.add("drag"); }));
+        ["dragleave", "drop"].forEach((t) => card.addEventListener(t, (e) => { e.preventDefault(); card.classList.remove("drag"); }));
+        card.addEventListener("drop", (e) => loadExcel(e.dataTransfer.files && e.dataTransfer.files[0]));
         renderLibrary();
       }
       async function renderLibrary() {
         const metas = (await idbMetas()).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
         const box = $("library"); if (!box) return;
         $("libCount").textContent = metas.length ? `${metas.length} saved` : "";
-        if (!metas.length) { box.innerHTML = '<div class="empty">No workbooks saved yet. Upload one above and it will appear here next time.</div>'; return; }
+        if (!metas.length) { box.innerHTML = '<div class="lib-empty">No workbooks saved yet.<br>Upload an Excel file above and it will show up here, ready to reopen anytime.</div>'; return; }
         box.innerHTML = `<div class="table-wrap"><table>
           <thead><tr><th>Workbook</th><th>Added</th><th>Last worked on</th><th>Progress</th><th></th></tr></thead>
           <tbody>${metas.map((m) => `<tr data-id="${esc(m.id)}">
-            <td><b>${esc(m.name)}</b></td><td>${esc(fmtDate(m.addedAt))}</td><td>${esc(fmtDate(m.updatedAt))}</td>
+            <td><div class="lib-name" title="${esc(m.name)}">${esc(m.name)}</div></td><td>${esc(fmtDate(m.addedAt))}</td><td>${esc(fmtDate(m.updatedAt))}</td>
             <td>${m.completed || 0} / ${m.total || 0} completed${m.inProgress ? ` · ${m.inProgress} in progress` : ""}</td>
-            <td style="white-space:nowrap"><button class="btn primary sm" data-open>Open</button> <button class="btn ghost sm" data-del>Delete</button></td></tr>`).join("")}</tbody></table></div>`;
+            <td><div class="lib-actions"><button class="btn primary sm" data-open>Open</button><button class="btn ghost sm" data-del>Delete</button></div></td></tr>`).join("")}</tbody></table></div>`;
         box.querySelectorAll("tr[data-id]").forEach((tr) => {
           const id = tr.dataset.id, m = metas.find((x) => x.id === id);
           tr.querySelector("[data-open]").onclick = () => openSaved(id);
@@ -718,6 +717,7 @@
         if (!rec || !rec.wb) { toast("Could not load this saved workbook."); return renderLibrary(); }
         state.wb = rec.wb; state.libId = id; state.libAddedAt = m ? m.addedAt : null; origBuf = rec.buf || null;
         state.selected = null; state.q = ""; state.sf = ""; state.af = "";
+        await backfillServiceStatus();
         goSummary();
       }
       async function adoptWorkbook(wbObj, buf) {
@@ -742,6 +742,24 @@
         }
         return grid;
       }
+      // StatusDescription and LOE columns of the Service Parts tab, by part number
+      function serviceStatusMap(wb) {
+        const out = {}, spName = wb.SheetNames.find(isServicePartsName);
+        if (!spName) return out;
+        const pickCol = (r, ...keys) => { for (const k of Object.keys(r)) if (keys.includes(norm(k))) return r[k]; return ""; };
+        XLSX.utils.sheet_to_json(wb.Sheets[spName], { defval: "", raw: false }).forEach((r) => {
+          const id = String(pickCol(r, "partnumber", "material")).trim();
+          if (id && !out[id]) out[id] = { statusDesc: String(pickCol(r, "statusdescription")).trim(), loe: String(pickCol(r, "loe")).trim() };
+        });
+        return out;
+      }
+      const applyServiceStatus = (parts, map) => parts.forEach((p) => { const x = map[p.id] || {}; p.statusDesc = x.statusDesc || ""; p.loe = x.loe || ""; });
+      const isDiscontinued = (p) => /discontinu|obsolete/i.test(p.statusDesc || "");
+      async function backfillServiceStatus() {   // workbooks saved before these columns were read
+        const parts = state.wb && state.wb.parts;
+        if (!origBuf || !parts || !parts.length || parts[0].statusDesc !== undefined) return;
+        try { applyServiceStatus(parts, serviceStatusMap(XLSX.read(origBuf, { type: "array" }))); await flushSave(); } catch (e) {}
+      }
       async function importWorkbook(wb, name, buf) {
         const spName = wb.SheetNames.find(isServicePartsName);
         if (!spName) return setStatus('Sheet "Service Parts" was not found in this workbook.', true);
@@ -763,6 +781,7 @@
             data: wb.SheetNames.includes(id) ? defaultData() : null, prodrefPulled: false, prodrefMissing: [],
           });
         });
+        applyServiceStatus(parts, serviceStatusMap(wb));
         const dup = (await idbMetas()).find((m) => m.name === name);
         if (dup && confirm(`"${name}" is already saved (${dup.completed || 0} of ${dup.total || 0} completed).\n\nOK = open the saved copy and keep your progress.\nCancel = save this upload as a separate new copy.`)) return openSaved(dup.id);
         await adoptWorkbook({ name, sheets: [...wb.SheetNames], hasProdRef: !!prName, hasTemplate: wb.SheetNames.some(isTemplateName), prodRefPages, parts }, buf);
@@ -882,7 +901,6 @@
         if (!p.assignee.trim()) { toast("Please fill in the <b>Assignee</b> for " + esc(p.id) + " first."); return; }
         if (!hasSheet(p)) {
           p.created = true;
-          // Prototype: production calls createWorksheet() + copyTemplateWorksheet() on the real workbook.
           state.wb.sheets.push(p.id);
           toast(`Worksheet <code>${esc(p.id)}</code> created from template. Tabs: ${state.wb.sheets.map(esc).join(" · ")}`);
         }
@@ -907,6 +925,7 @@
               <div class="meta stmeta" id="statBox" data-status="${esc(p.status)}"><div class="k">Status</div><select id="stat" class="stsel" data-status="${esc(p.status)}">${STATUSES.map((s) => `<option ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
             </div>
             <div class="status">${esc(p.description)}</div>
+            ${isDiscontinued(p) ? `<div class="disc"><b>Discontinued</b><span>Status: ${esc(p.statusDesc)}</span><span>LOE: ${esc(p.loe || "not set")}</span></div>` : ""}
             <div id="tabs" class="tabs"></div>
             <div id="pane" class="tab-pane"></div>
           </section>`;
@@ -926,27 +945,63 @@
         if (rows.length < 2) rows.push(Array(w).fill(""));
         return w;
       }
-      /* ---------- Windchill: paste & analyze -> Styles column ---------- */
-      // Keeps cells that contain letters (alpha or alphanumeric). Skips: header row, pure numbers, values starting with SN-,
-      // values ending in X, duplicates (case-insensitive). Result is sorted A -> Z like Excel.
-      const cmpAZ = (a, b) => { const x = a.toUpperCase(), y = b.toUpperCase(); return x < y ? -1 : x > y ? 1 : 0; };
-      function analyzeStyles(grid, skipHeader, skipSpaces, existing) {
-        const st = { cells: 0, numeric: 0, spaces: 0, sn: 0, endsX: 0, dupes: 0, inCol: 0, header: !!skipHeader };
-        const inExisting = new Set((existing || []).map((v) => String(v).trim().toUpperCase()));
-        const seen = new Set((existing || []).map((v) => String(v).trim().toUpperCase())), values = [];
-        grid.forEach((row, ri) => row.forEach((raw) => {
-          const v = String(raw == null ? "" : raw).trim();
-          if (!v || (skipHeader && ri === 0)) return;
-          st.cells++;
-          if (!/[A-Za-z]/.test(v)) { st.numeric++; return; }
-          if (skipSpaces && /\s/.test(v)) { st.spaces++; return; }
-          if (/^SN-/i.test(v)) { st.sn++; return; }
-          if (/x$/i.test(v)) { st.endsX++; return; }
-          const k = v.toUpperCase(); if (seen.has(k)) { if (inExisting.has(k)) st.inCol++; else st.dupes++; return; }
-          seen.add(k); values.push(v);
-        }));
-        values.sort(cmpAZ);
-        return { values, stats: st };
+      /* ---------- Windchill Where Used: style / component matcher ---------- */
+      const wcRuns = {};   // last Windchill export loaded per service part (kept in memory only)
+      const wcClean = (v) => String(v == null ? "" : v).replace(/\u00a0/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+      const wcNorm = (v) => wcClean(v).toLocaleUpperCase();
+      function parseComponents(text) {
+        const out = [], seen = new Set();
+        String(text || "").split(/[\s,;|]+/).map(wcClean).filter(Boolean).forEach((v) => { const k = wcNorm(v); if (!seen.has(k)) { seen.add(k); out.push(v); } });
+        return out;
+      }
+      // finds the row that holds Used In / Used In Desc / Input Part / Level Indicator (a merged title row above it is skipped)
+      function wcFindHeader(rows) {
+        for (let i = 0; i < Math.min(rows.length, 12); i++) {
+          const h = (rows[i] || []).map(wcNorm);
+          const idx = { used: h.indexOf("USED IN"), desc: h.indexOf("USED IN DESC"), input: h.indexOf("INPUT PART"), level: h.indexOf("LEVEL INDICATOR") };
+          if (Object.values(idx).every((x) => x >= 0)) return { row: i, idx };
+        }
+        return null;
+      }
+      // eligible rows: Level Indicator = STYLE; styles starting with SN or ending in X are left out
+      function wcExtract(rows) {
+        const f = wcFindHeader(rows); if (!f) return null;
+        const recs = [];
+        for (let i = f.row + 1; i < rows.length; i++) {
+          const r = rows[i] || [];
+          if (wcNorm(r[f.idx.level]) !== "STYLE") continue;
+          const style = wcClean(r[f.idx.used]), component = wcClean(r[f.idx.input]), desc = wcClean(r[f.idx.desc]);
+          if (!style || !component) continue;
+          const sk = wcNorm(style);
+          if (sk.startsWith("SN") || sk.endsWith("X")) continue;
+          recs.push({ style, component, desc });
+        }
+        return recs;
+      }
+      // pasted data: the first row is dropped (merged title row), the header is the row after it
+      function parseWcPaste(text) {
+        const rows = parseTSV(text);
+        const recs = wcExtract(rows.slice(1)) || wcExtract(rows);
+        if (!recs) throw new Error("Could not find the columns Used In, Used In Desc, Input Part and Level Indicator. Copy the whole table from Excel, including its header row.");
+        return recs;
+      }
+      function wcMatch(recs, req) {
+        const groups = new Map();
+        recs.forEach((r) => {
+          const k = wcNorm(r.style);
+          if (!groups.has(k)) groups.set(k, { style: r.style, desc: r.desc, components: new Set() });
+          const g = groups.get(k); g.components.add(wcNorm(r.component));
+          if (!g.desc && r.desc) g.desc = r.desc;
+        });
+        const full = [], partial = [], nat = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+        groups.forEach((g) => {
+          const found = req.filter((c) => g.components.has(wcNorm(c))), missing = req.filter((c) => !g.components.has(wcNorm(c)));
+          if (!missing.length) full.push({ style: g.style, desc: g.desc, found: found.length });
+          else if (found.length) partial.push({ style: g.style, desc: g.desc, found: found.length, missing });
+        });
+        full.sort((a, b) => nat(a.style, b.style));
+        partial.sort((a, b) => b.found - a.found || nat(a.style, b.style));
+        return { req, eligible: recs.length, full, partial };
       }
       /* ---------- SAP Where Used: HTML report matcher ---------- */
       const sapRuns = {};   // results of the last report loaded per service part (kept in memory only)
@@ -1045,7 +1100,7 @@
           <div class="pastebox dropzone" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste the SAP report, or drag and drop the saved .html file here."></div>
           <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="sapPick">Choose file…</button><span class="hint">.html, .htm or .txt</span></div>
           <input type="file" id="sapFile" accept=".html,.htm,.txt,text/html,text/plain" hidden>`;
-        if (a) h += `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles (<b>${a.total}</b> now in the table).</span></div>`;
+        if (a) h += `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>`;
         if (run) {
           h += `<div class="sapstats">
             <div class="sapstat"><b>${run.req.length}</b>Required components</div><div class="sapstat"><b>${run.rowCount}</b>Rows read</div>
@@ -1070,19 +1125,43 @@
         }
         return h + "</div>";
       }
-      function analyzerBlock(s) {
-        const o = { hdr: true, single: true, append: true, ...(s.azOpts || {}) }, a = s.az;
-        const sum = a ? `<div class="azsum"><span>Last run ${esc(fmtDate(a.at))}: scanned <b>${a.cells}</b> cells, ${a.mode === "add" ? `added <b>${a.kept}</b> new values (<b>${a.total}</b> now in Styles)` : `kept <b>${a.kept}</b> unique values in Styles`}.
-          Skipped: ${a.numeric} numbers-only, ${a.endsX} ending in X, ${a.sn} starting with SN-, ${a.dupes} duplicates${a.inCol ? `, ${a.inCol} already in Styles` : ""}${a.spaces ? `, ${a.spaces} with spaces` : ""}${a.header ? ", header row" : ""}.</span></div>` : "";
+      function wcResultsHTML(s) {
+        const run = wcRuns[s.id], LIMIT = 300;
+        if (!run) return '<div id="wcResults"></div>';
+        if (!run.res) return '<div id="wcResults"><div class="warn" style="margin-top:12px">Enter the component list above and the matching styles will appear here.</div></div>';
+        const r = run.res;
+        let h = `<div id="wcResults"><div class="sapstats">
+          <div class="sapstat"><b>${r.req.length}</b>Required components</div><div class="sapstat"><b>${r.eligible}</b>Eligible rows checked</div>
+          <div class="sapstat"><b>${r.full.length}</b>Full matches</div><div class="sapstat"><b>${r.partial.length}</b>Partial matches</div></div>
+          <div class="saptags">${r.req.map((c) => `<span class="saptag">${esc(c)}</span>`).join("")}</div>
+          <div class="sapbar"><button class="btn sm ${run.tab === "full" ? "primary" : "ghost"}" data-act="wcTab" data-tab="full">Full matches</button>
+            <button class="btn sm ${run.tab === "partial" ? "primary" : "ghost"}" data-act="wcTab" data-tab="partial">Partial matches</button></div>`;
+        if (run.tab === "full") {
+          h += r.full.length ? `<div class="sapbar"><button class="btn primary sm" id="wcInsBtn" data-act="wcInsert">Insert ${run.sel.size} selected into table</button>
+            <button class="btn ghost sm" data-act="wcCopy">Copy selected</button>
+            <label><input type="checkbox" data-wcall ${run.sel.size === r.full.length ? "checked" : ""}> Select all</label></div>
+            <div class="table-wrap" style="max-height:300px"><table><thead><tr><th class="rn"></th><th>Style</th><th>Style description</th><th>Components found</th></tr></thead><tbody>${r.full.slice(0, LIMIT).map((x, i) =>
+              `<tr style="cursor:auto"><td class="rn sapchk"><input type="checkbox" data-wci="${i}" ${run.sel.has(i) ? "checked" : ""}></td><td>${esc(x.style)}</td><td>${esc(x.desc)}</td><td>${x.found} / ${r.req.length}</td></tr>`).join("")}</tbody></table></div>
+            ${r.full.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${r.full.length}. All ticked styles are still inserted.</div>` : ""}`
+            : '<div class="warn">No style contains every requested component.</div>';
+        } else {
+          h += r.partial.length ? `<div class="table-wrap" style="max-height:300px"><table><thead><tr><th>Style</th><th>Style description</th><th>Found</th><th>Missing components</th></tr></thead><tbody>${r.partial.slice(0, LIMIT).map((x) =>
+            `<tr style="cursor:auto"><td>${esc(x.style)}</td><td>${esc(x.desc)}</td><td>${x.found} / ${r.req.length}</td><td>${esc(x.missing.join(", "))}</td></tr>`).join("")}</tbody></table></div>
+            ${r.partial.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${r.partial.length}.</div>` : ""}` : '<div class="hint">No partial matches found.</div>';
+        }
+        return h + '<div class="hint" style="margin-top:8px">Only rows with Level Indicator = STYLE are checked. Styles starting with SN or ending in X are left out.</div></div>';
+      }
+      function wcBlock(s) {
+        const a = s.wcAz;
         return `<div class="azwrap">
-          <div class="toolbar"><div><b>Paste &amp; Analyze</b></div></div>
-          <div class="azopts">
-            <label><input type="checkbox" data-azopt="hdr" ${o.hdr ? "checked" : ""}> First row is a header (skip it)</label>
-            <label><input type="checkbox" data-azopt="append" ${o.append ? "checked" : ""}> Add to existing Styles column (untick to replace it)</label>
-            <label><input type="checkbox" data-azopt="single" ${o.single ? "checked" : ""}> Skip values with spaces (e.g. descriptions)</label>
-          </div>
-          <div class="pastebox azbox" contenteditable="true" data-placeholder="Click here and paste query results, or drag and drop the Excel / CSV file here."></div>
-          ${sum}</div>`;
+          <div class="toolbar"><div><b>Windchill Style Matcher</b></div></div>
+          <div class="wchead"><span><b>Component list</b> <span class="hint">separate with commas, spaces or new lines</span></span></div>
+          <textarea id="wcComps" class="wctext" rows="2" placeholder="Example: 895046204, 895046252; 900748200">${esc(s.wcComps || "")}</textarea>
+          <div class="pastebox dropzone wcdrop" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste the Windchill export (copy the whole table from Excel), or drag and drop the Excel file here."></div>
+          <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="wcPick">Choose file…</button><span class="hint">.xlsx, .xls, .xlsm or .csv</span></div>
+          <input type="file" id="wcFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+          ${a ? `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>` : ""}
+          ${wcResultsHTML(s)}</div>`;
       }
       function tableBlock(key, title, rows) {
         const w = rect(rows);
@@ -1101,10 +1180,12 @@
         return h + "</tbody></table></div></div>";
       }
       function renderPane() {
+        xr = null;
         const s = part(state.active), pane = $("pane");
         if (state.tab !== "prodref") {
           const label = tabDefs.find((x) => x[0] === state.tab)[1];
-          pane.innerHTML = (state.tab === "windchill" ? analyzerBlock(s) : state.tab === "sap" ? sapBlock(s) : "") + tableBlock(state.tab, label, s.data[state.tab]);
+          const safe = (fn) => { try { return fn(); } catch (err) { console.error(err); return ""; } };   // a problem in the helper box must never hide the table
+          pane.innerHTML = (state.tab === "windchill" ? safe(() => wcBlock(s)) : state.tab === "sap" ? safe(() => sapBlock(s)) : "") + tableBlock(state.tab, label, s.data[state.tab]);
           return;
         }
         const pages = parsePages(s.prodRefPage);
@@ -1116,8 +1197,9 @@
         s.data.prodref.forEach((sec, i) => { h += tableBlock("prodref:" + i, `Page ${sec.page}${sec.title ? " - " + sec.title : ""}`, sec.rows); });
         pane.innerHTML = h;
       }
-      ["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => { if (e.dataTransfer && Array.prototype.includes.call(e.dataTransfer.types || [], "Files") && !e.target.closest(".azbox, .dropzone")) e.preventDefault(); }));
+      ["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => { if (e.dataTransfer && Array.prototype.includes.call(e.dataTransfer.types || [], "Files") && !e.target.closest(".dropzone")) e.preventDefault(); }));
       let sel = null;   // currently selected cell {key,r,c}
+      let xr = null;    // click-and-drag range selection {key, ar, ac (anchor cell), er, ec (end cell)}
       const cellEl = (key, r, c) => $("pane").querySelector(`.tblock[data-key="${key}"] [data-r="${r}"][data-c="${c}"]`);
       function selectAll(el) { const rg = document.createRange(); rg.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(rg); }
       function focusCell(key, r, c) { const el = cellEl(key, r, c); if (!el) return false; el.focus(); selectAll(el); return true; }
@@ -1140,51 +1222,82 @@
       function bindPane() {
         const pane = $("pane");
         const isCell = (el) => el && el.dataset && el.dataset.r !== undefined && el.isContentEditable;
-        const snapshot = () => { const s = part(state.active), before = JSON.stringify({ d: s.data, m: s.prodrefMissing, a: s.az || null, sa: s.sapAz || null }); return () => { const o = JSON.parse(before); s.data = o.d; s.prodrefMissing = o.m; s.az = o.a || undefined; s.sapAz = o.sa || undefined; sel = null; persist(); renderPane(); }; };
-        function runAnalyze(grid) {
-          if (!grid.length) { toast("Nothing to analyze: the pasted data or file looks empty."); return; }
-          const s = part(state.active), o = { hdr: true, single: true, append: true, ...(s.azOpts || {}) }, rows = s.data.windchill;
-          const existing = o.append ? rows.slice(1).map((r) => String(r[2] || "").trim()).filter(Boolean) : [];
-          const res = analyzeStyles(grid, o.hdr, o.single, existing);
-          if (!res.values.length) {
-            toast(res.stats.inCol ? `Nothing new: all ${res.stats.inCol} matching values are already in Styles.` : "No matching values found. Check that the header option matches your data.");
-            return;
-          }
-          const merged = [];
-          const seen = new Set();
-          [...existing, ...res.values].forEach((v) => { const k = v.toUpperCase(); if (!seen.has(k)) { seen.add(k); merged.push(v); } });
-          merged.sort(cmpAZ);
-          const undo = snapshot();
-          while (rows[0].length < 3) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
-          const w = rows[0].length;
-          for (let r = 1; r < rows.length; r++) rows[r][2] = "";
-          merged.forEach((v, i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); rows[i + 1][2] = v; });
-          s.az = { ...res.stats, kept: res.values.length, total: merged.length, mode: o.append ? "add" : "replace", at: new Date().toISOString() };
-          markData(s); persist(); renderPane();
-          toast(o.append ? `Added ${res.values.length} new values. The Styles column now has ${merged.length}, sorted A to Z.` : `Styles column replaced with ${merged.length} unique values (sorted A to Z).`, undo);
+        const snapshot = () => { const s = part(state.active), before = JSON.stringify({ d: s.data, m: s.prodrefMissing, a: s.az || null, sa: s.sapAz || null, wa: s.wcAz || null }); return () => { const o = JSON.parse(before); s.data = o.d; s.prodrefMissing = o.m; s.az = o.a || undefined; s.sapAz = o.sa || undefined; s.wcAz = o.wa || undefined; sel = null; persist(); renderPane(); }; };
+        function wcRecompute(s) {
+          const run = wcRuns[s.id]; if (!run) return;
+          const req = parseComponents(s.wcComps || "");
+          run.res = req.length ? wcMatch(run.recs, req) : null;
+          run.sel = new Set(run.res ? run.res.full.map((_, i) => i) : []);
         }
-        async function analyzeFile(file) {
-          if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) { toast("Please drop an Excel (.xlsx, .xls) or .csv file."); return; }
+        const wcRefresh = (s) => { const el = $("wcResults"); if (el) el.outerHTML = wcResultsHTML(s); };
+        function applyWcRecs(recs, label) {
+          const s = part(state.active);
+          wcRuns[s.id] = { file: label, recs, tab: "full" };
+          wcRecompute(s); renderPane();
+          const r = wcRuns[s.id].res;
+          toast(r ? `${r.full.length} full match${r.full.length === 1 ? "" : "es"} and ${r.partial.length} partial found.` : `${recs.length} eligible rows read. Now enter the component list.`);
+        }
+        function runWcText(text, label) {
+          if (!text || !text.trim()) { toast("Nothing to read: the pasted data is empty."); return; }
+          try { applyWcRecs(parseWcPaste(text), label); } catch (err) { toast(esc(err.message || "Couldn't read that data.")); }
+        }
+        async function analyzeWcFile(file) {
+          if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) { toast("Please choose an Excel file (.xlsx, .xls, .xlsm) or a .csv file."); return; }
           try {
             const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
-            const ws = wb.Sheets[wb.SheetNames[0]];
-            const grid = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" })
-              .map((r) => r.map((c) => String(c == null ? "" : c).replace(/\s*\n\s*/g, " ").trim()))
-              .filter((r) => r.some((c) => c));
-            runAnalyze(grid);
-          } catch (err) { toast("Couldn't read that file. Try saving it as .xlsx or .csv and drop it again."); }
+            let recs = null;
+            for (const sn of wb.SheetNames) {
+              const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: "" });
+              recs = wcExtract(rows); if (recs) break;
+            }
+            if (!recs) { toast("Could not find a sheet with the columns Used In, Used In Desc, Input Part and Level Indicator."); return; }
+            applyWcRecs(recs, file.name);
+          } catch (err) { toast("Couldn't read that file. Try saving it as .xlsx and choose it again."); }
+        }
+        function insertWc(s) {
+          const run = wcRuns[s.id]; if (!run || !run.res) return;
+          const picks = [...run.sel].sort((x, y) => x - y).map((i) => run.res.full[i]);
+          if (!picks.length) { toast("Tick at least one style first."); return; }
+          const rows = s.data.windchill;
+          while (rows[0].length < 4) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
+          const w = rows[0].length;
+          // styles + descriptions -> Styles / Description columns (new ones are added under the existing ones)
+          const existing = rows.slice(1).filter((r) => String(r[2] || "").trim()).map((r) => [String(r[2]).trim(), String(r[3] || "").trim()]);
+          const seen = new Set(existing.map((q) => q[0].toUpperCase())), add = [];
+          picks.forEach((x) => { const k = x.style.toUpperCase(); if (!seen.has(k)) { seen.add(k); add.push([x.style, x.desc]); } });
+          // the component list -> Service Part Component column
+          const existingC = rows.slice(1).map((r) => String(r[1] || "").trim()).filter(Boolean);
+          const seenC = new Set(existingC.map((c) => c.toUpperCase())), addC = [];
+          run.res.req.forEach((c) => { const k = c.toUpperCase(); if (!seenC.has(k)) { seenC.add(k); addC.push(c); } });
+          if (!add.length && !addC.length) { toast("Nothing new: those styles and components are already in the table."); return; }
+          const undo = snapshot(), all = [...existing, ...add], allC = [...existingC, ...addC];
+          for (let r = 1; r < rows.length; r++) { rows[r][1] = ""; rows[r][2] = ""; rows[r][3] = ""; }
+          const ensure = (i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); };
+          allC.forEach((c, i) => { ensure(i); rows[i + 1][1] = c; });   // components first, one per row
+          const off = allC.length;                                       // styles + descriptions start right under the last component
+          all.forEach((q, i) => { ensure(off + i); rows[off + 1 + i][2] = q[0]; rows[off + 1 + i][3] = q[1]; });
+          s.wcAz = { file: run.file, added: add.length, comps: addC.length, total: all.length, at: new Date().toISOString() };
+          markData(s); persist(); renderPane();
+          toast(`Added ${add.length} styles and ${addC.length} components (${all.length} styles, ${allC.length} components in total).`, undo);
+        }
+        function copyWc(s) {
+          const run = wcRuns[s.id]; if (!run || !run.res) return;
+          const picks = [...run.sel].sort((x, y) => x - y).map((i) => run.res.full[i]);
+          if (!picks.length) { toast("Tick at least one style first."); return; }
+          const text = picks.map((x) => `${x.style}\t${x.desc}`.replace(/[\r\n]+/g, " ")).join("\r\n");
+          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(`${picks.length} styles copied (Style and Description, no header).`), () => toast("Couldn't copy automatically."));
         }
         const hasFiles = (e) => e.dataTransfer && Array.prototype.includes.call(e.dataTransfer.types || [], "Files");
-        const azTarget = (e) => e.target.closest && e.target.closest(".azbox, .dropzone");
-        pane.ondragover = (e) => { if (!hasFiles(e)) return; e.preventDefault(); const t = azTarget(e); pane.querySelectorAll(".azbox, .dropzone").forEach((x) => x.classList.toggle("drag", x === t)); };
-        pane.ondragleave = (e) => { if (!pane.contains(e.relatedTarget)) pane.querySelectorAll(".azbox, .dropzone").forEach((x) => x.classList.remove("drag")); };
+        const azTarget = (e) => e.target.closest && e.target.closest(".dropzone");
+        pane.ondragover = (e) => { if (!hasFiles(e)) return; e.preventDefault(); const t = azTarget(e); pane.querySelectorAll(".dropzone").forEach((x) => x.classList.toggle("drag", x === t)); };
+        pane.ondragleave = (e) => { if (!pane.contains(e.relatedTarget)) pane.querySelectorAll(".dropzone").forEach((x) => x.classList.remove("drag")); };
         pane.ondrop = (e) => {
           if (!hasFiles(e)) return;
-          e.preventDefault(); pane.querySelectorAll(".azbox, .dropzone").forEach((x) => x.classList.remove("drag"));
+          e.preventDefault(); pane.querySelectorAll(".dropzone").forEach((x) => x.classList.remove("drag"));
           const tg = azTarget(e);
           if (!tg) { toast("Drop the file onto the box at the top of this tab."); return; }
           const f = e.dataTransfer.files[0]; if (!f) return;
-          if (tg.classList.contains("dropzone")) analyzeSapFile(f); else analyzeFile(f);
+          if (tg.classList.contains("wcdrop")) analyzeWcFile(f); else analyzeSapFile(f);
         };
         function applySapData(data, label) {
           const s = part(state.active);
@@ -1207,16 +1320,26 @@
           const o = { sapAppend: true, ...(s.azOpts || {}) }, rows = s.data.sap;
           while (rows[0].length < 4) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
           const w = rows[0].length;
+          // styles + descriptions -> Style / Description columns
           const existing = o.sapAppend ? rows.slice(1).filter((r) => String(r[2] || "").trim()).map((r) => [String(r[2]).trim(), String(r[3] || "").trim()]) : [];
           const seen = new Set(existing.map((q) => q[0].toUpperCase())), add = [];
           picks.forEach((x) => { const k = x.material.toUpperCase(); if (!seen.has(k)) { seen.add(k); add.push([x.material, x.description]); } });
-          if (!add.length) { toast("Nothing new: those styles are already in the table."); return; }
-          const undo = snapshot(), all = [...existing, ...add];
-          for (let r = 1; r < rows.length; r++) { rows[r][2] = ""; rows[r][3] = ""; }
-          all.forEach((q, i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); rows[i + 1][2] = q[0]; rows[i + 1][3] = q[1]; });
-          s.sapAz = { file: run.file, added: add.length, total: all.length, at: new Date().toISOString() };
+          // the required components from the report -> Component column
+          const existingC = o.sapAppend ? rows.slice(1).map((r) => String(r[1] || "").trim()).filter(Boolean) : [];
+          const seenC = new Set(existingC.map((c) => c.toUpperCase())), addC = [];
+          run.req.forEach((c) => { const k = c.toUpperCase(); if (!seenC.has(k)) { seenC.add(k); addC.push(c); } });
+          if (!add.length && !addC.length) { toast("Nothing new: those styles and components are already in the table."); return; }
+          const undo = snapshot(), all = [...existing, ...add], allC = [...existingC, ...addC];
+          for (let r = 1; r < rows.length; r++) { rows[r][1] = ""; rows[r][2] = ""; rows[r][3] = ""; }
+          const ensure = (i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); };
+          allC.forEach((c, i) => { ensure(i); rows[i + 1][1] = c; });   // components first, one per row
+          const off = allC.length;                                       // styles + descriptions start right under the last component
+          all.forEach((q, i) => { ensure(off + i); rows[off + 1 + i][2] = q[0]; rows[off + 1 + i][3] = q[1]; });
+          s.sapAz = { file: run.file, added: add.length, comps: addC.length, total: all.length, at: new Date().toISOString() };
           markData(s); persist(); renderPane();
-          toast(o.sapAppend ? `Added ${add.length} styles to the table (${all.length} in total).` : `Table now has ${all.length} styles (old ones replaced).`, undo);
+          toast(o.sapAppend
+            ? `Added ${add.length} styles and ${addC.length} components (${all.length} styles, ${allC.length} components in total).`
+            : `Table now has ${all.length} styles and ${allC.length} components (old ones replaced).`, undo);
         }
         function copySap(s) {
           const run = sapRuns[s.id]; if (!run) return;
@@ -1235,6 +1358,10 @@
           if (act === "sapPick") { const f = $("sapFile"); if (f) f.click(); return; }
           if (act === "sapTab") { const r = sapRuns[s.id]; if (r) { r.tab = b.dataset.tab; renderPane(); } return; }
           if (act === "sapInsert") { insertSap(s); return; }
+          if (act === "wcPick") { const f = $("wcFile"); if (f) f.click(); return; }
+          if (act === "wcTab") { const r = wcRuns[s.id]; if (r) { r.tab = b.dataset.tab; wcRefresh(s); } return; }
+          if (act === "wcInsert") { insertWc(s); return; }
+          if (act === "wcCopy") { copyWc(s); return; }
           if (act === "sapCopy") { copySap(s); return; }
           if (isCell(document.activeElement)) saveCell(document.activeElement);   // keep what was just typed before the table changes
           const key = b.closest(".tblock").dataset.key, rows = getRows(s, key), w = rect(rows);
@@ -1255,7 +1382,7 @@
             else if (act === "delCol") {
               if (w <= 1) { toast("A table needs at least one column."); return; }
               rows.forEach((r) => r.splice(+b.dataset.c, 1));
-            } else if (act === "clear") { setRows(s, key, [rows[0], ...blankRows(w)]); if (key === "windchill") s.az = undefined; if (key === "sap") s.sapAz = undefined; }
+            } else if (act === "clear") { setRows(s, key, [rows[0], ...blankRows(w)]); if (key === "windchill") s.wcAz = undefined; if (key === "sap") s.sapAz = undefined; }
             sel = null; toast("Done.", undo);
           }
           markData(s); persist(); renderPane();
@@ -1264,6 +1391,15 @@
         pane.onchange = (e) => {
           const t = e.target;
           if (t.id === "sapFile") { const f = t.files && t.files[0]; if (f) analyzeSapFile(f); t.value = ""; return; }
+          if (t.id === "wcFile") { const f = t.files && t.files[0]; if (f) analyzeWcFile(f); t.value = ""; return; }
+          const wrun = wcRuns[state.active];
+          if (wrun && wrun.res && t.dataset && (t.dataset.wci !== undefined || t.dataset.wcall !== undefined)) {
+            if (t.dataset.wcall !== undefined) { wrun.sel = t.checked ? new Set(wrun.res.full.map((_, i) => i)) : new Set(); pane.querySelectorAll("[data-wci]").forEach((x) => { x.checked = t.checked; }); }
+            else if (t.checked) wrun.sel.add(+t.dataset.wci); else wrun.sel.delete(+t.dataset.wci);
+            const wb = $("wcInsBtn"); if (wb) wb.textContent = `Insert ${wrun.sel.size} selected into table`;
+            const wall = pane.querySelector("[data-wcall]"); if (wall) wall.checked = wrun.sel.size === wrun.res.full.length;
+            return;
+          }
           const run = sapRuns[state.active];
           if (run && t.dataset && (t.dataset.sapi !== undefined || t.dataset.sapall !== undefined)) {
             if (t.dataset.sapall !== undefined) { run.sel = t.checked ? new Set(run.full.map((_, i) => i)) : new Set(); pane.querySelectorAll("[data-sapi]").forEach((x) => { x.checked = t.checked; }); }
@@ -1287,13 +1423,120 @@
           if (t.classList && t.classList.contains("dropzone") && !(e.ctrlKey || e.metaKey) && e.key !== "Tab") e.preventDefault();
         });
         pane.addEventListener("focusout", (e) => { if (isCell(e.target)) saveCell(e.target); });
-        pane.addEventListener("input", (e) => { if (isCell(e.target)) saveCell(e.target, true); });   // keep typed text saved as you type
+        let wcTimer = null;
+        pane.addEventListener("input", (e) => {
+          if (isCell(e.target)) { saveCell(e.target, true); return; }
+          if (e.target.id === "wcComps") {
+            const s = part(state.active); s.wcComps = e.target.value; persist();
+            clearTimeout(wcTimer); wcTimer = setTimeout(() => { wcRecompute(s); wcRefresh(s); }, 300);
+          }
+        });   // keep typed text saved as you type
+        /* ----- click-and-drag range selection, like Excel ----- */
+        if (window.__xrOff) window.__xrOff();
+        const offs = [], on = (t, ev, fn) => { t.addEventListener(ev, fn); offs.push(() => t.removeEventListener(ev, fn)); };
+        window.__xrOff = () => offs.forEach((f) => f());
+        let drag = null, dragTimer = null;
+        const cellOf = (el) => { const c = el && el.closest ? el.closest("[data-r][data-c]") : null; return c && c.closest(".tblock") && c.isContentEditable ? c : null; };
+        const xrRect = () => xr && { r1: Math.min(xr.ar, xr.er), r2: Math.max(xr.ar, xr.er), c1: Math.min(xr.ac, xr.ec), c2: Math.max(xr.ac, xr.ec) };
+        const xrMulti = () => { const rc = xrRect(); return !!rc && (rc.r1 !== rc.r2 || rc.c1 !== rc.c2); };
+        function xrPaint() {
+          pane.querySelectorAll(".rsel").forEach((x) => x.classList.remove("rsel", "rt", "rb", "rl", "rr"));
+          if (!xrMulti()) return;
+          const rc = xrRect(), blk = pane.querySelector(`.tblock[data-key="${xr.key}"]`); if (!blk) return;
+          blk.querySelectorAll("[data-r][data-c]").forEach((el) => {
+            const r = +el.dataset.r, c = +el.dataset.c;
+            if (r < rc.r1 || r > rc.r2 || c < rc.c1 || c > rc.c2) return;
+            el.classList.add("rsel");
+            if (r === rc.r1) el.classList.add("rt");
+            if (r === rc.r2) el.classList.add("rb");
+            if (c === rc.c1) el.classList.add("rl");
+            if (c === rc.c2) el.classList.add("rr");
+          });
+        }
+        function extendTo(x, y) {
+          const c = cellOf(document.elementFromPoint(x, y));
+          if (!c || c.closest(".tblock").dataset.key !== drag.key) return;
+          const r = +c.dataset.r, cc = +c.dataset.c;
+          if (!drag.moved) { if (r === drag.ar && cc === drag.ac) return; drag.moved = true; pane.classList.add("xr-drag"); }
+          getSelection().removeAllRanges();
+          if (!xr || xr.er !== r || xr.ec !== cc) { xr = { key: drag.key, ar: drag.ar, ac: drag.ac, er: r, ec: cc }; xrPaint(); }
+        }
+        const endDrag = () => { clearInterval(dragTimer); pane.classList.remove("xr-drag"); drag = null; };
+        on(pane, "mousedown", (e) => {
+          if (e.button !== 0) return;
+          const c = cellOf(e.target);
+          if (!c) { if (!e.target.closest("[data-act]") && xr) { xr = null; xrPaint(); } return; }
+          const key = c.closest(".tblock").dataset.key, r = +c.dataset.r, cc = +c.dataset.c;
+          if (e.shiftKey && sel && sel.key === key) {   // shift + click: extend from the selected cell
+            e.preventDefault(); xr = { key, ar: sel.r, ac: sel.c, er: r, ec: cc }; xrPaint(); return;
+          }
+          if (xr) { xr = null; xrPaint(); }
+          drag = { key, ar: r, ac: cc, moved: false, x: e.clientX, y: e.clientY };
+          clearInterval(dragTimer);
+          dragTimer = setInterval(() => {   // keep scrolling while the pointer rests near the edge of the table
+            if (!drag || !drag.moved) return;
+            const wrap = pane.querySelector(`.tblock[data-key="${drag.key}"] .table-wrap`); if (!wrap) return;
+            const b = wrap.getBoundingClientRect(); let dx = 0, dy = 0;
+            if (drag.y > b.bottom - 22) dy = 22; else if (drag.y < b.top + 44) dy = -22;
+            if (drag.x > b.right - 22) dx = 22; else if (drag.x < b.left + 70) dx = -22;
+            if (!dx && !dy) return;
+            wrap.scrollTop += dy; wrap.scrollLeft += dx;
+            extendTo(Math.min(Math.max(drag.x, b.left + 72), b.right - 4), Math.min(Math.max(drag.y, b.top + 46), b.bottom - 4));
+          }, 40);
+        });
+        on(document, "mousemove", (e) => {
+          if (!drag) return;
+          if (!(e.buttons & 1)) { endDrag(); return; }
+          drag.x = e.clientX; drag.y = e.clientY; extendTo(e.clientX, e.clientY);
+        });
+        on(document, "mouseup", () => { if (drag) endDrag(); });
+        on(pane, "selectstart", (e) => { if (drag && drag.moved) e.preventDefault(); });
+        on(document, "mousedown", (e) => { if (xr && !pane.contains(e.target)) { xr = null; xrPaint(); } });
+        function xrText() {
+          const rc = xrRect(), rows = getRows(part(state.active), xr.key), out = [];
+          for (let r = rc.r1; r <= rc.r2; r++) { const line = []; for (let c = rc.c1; c <= rc.c2; c++) line.push(String((rows[r] || [])[c] == null ? "" : rows[r][c]).replace(/[\t\r\n]+/g, " ")); out.push(line.join("\t")); }
+          return out.join("\r\n");
+        }
+        function xrClear() {
+          const rc = xrRect(), s = part(state.active), rows = getRows(s, xr.key);
+          const undo = snapshot(); let n = 0;
+          for (let r = Math.max(rc.r1, 1); r <= rc.r2; r++) for (let c = rc.c1; c <= rc.c2; c++) if (rows[r] && rows[r][c] !== "") { rows[r][c] = ""; n++; }
+          if (!n) { toast("Nothing to clear (header cells are kept)."); return; }
+          markData(s); persist(); renderPane(); toast(`Cleared ${n} cell${n === 1 ? "" : "s"}.`, undo);
+        }
+        on(document, "copy", (e) => {
+          if (!xrMulti() || !pane.isConnected) return;
+          e.clipboardData.setData("text/plain", xrText()); e.preventDefault();
+          const rc = xrRect(); toast(`Copied ${(rc.r2 - rc.r1 + 1) * (rc.c2 - rc.c1 + 1)} cells.`);
+        });
+        on(document, "cut", (e) => {
+          if (!xrMulti() || !pane.isConnected) return;
+          e.clipboardData.setData("text/plain", xrText()); e.preventDefault(); xrClear();
+        });
         pane.ondblclick = (e) => { const el = e.target; if (!isCell(el)) return; const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const g = getSelection(); g.removeAllRanges(); g.addRange(rg); };
         pane.onkeydown = (e) => {
           const el = e.target; if (!isCell(el)) return;
           const blk = el.closest(".tblock"), key = blk.dataset.key, r = +el.dataset.r, c = +el.dataset.c;
           const rows = getRows(part(state.active), key);
           const go = (nr, nc) => { e.preventDefault(); saveCell(el); if (nr >= 0 && nr < rows.length && nc >= 0 && nc < rows[0].length) focusCell(key, nr, nc); };
+          if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "a") {   // select the whole table
+            e.preventDefault(); xr = { key, ar: 0, ac: 0, er: rows.length - 1, ec: rows[0].length - 1 }; xrPaint(); return;
+          }
+          if (xrMulti() && xr.key === key) {
+            if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); xrClear(); return; }
+            if (e.key === "Escape") { e.preventDefault(); xr = null; xrPaint(); return; }
+            const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+            if (plain && (e.key.startsWith("Arrow") || e.key === "Enter" || e.key === "Tab" || e.key.length === 1)) { xr = null; xrPaint(); }   // back to the active cell
+          }
+          if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.startsWith("Arrow")) {   // shift + arrows: grow the selection
+            e.preventDefault();
+            const same = xr && xr.key === key, base = same ? { r: xr.er, c: xr.ec } : { r, c }, anc = same ? { r: xr.ar, c: xr.ac } : { r, c };
+            const nr = Math.max(0, Math.min(rows.length - 1, base.r + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0)));
+            const nc = Math.max(0, Math.min(rows[0].length - 1, base.c + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0)));
+            xr = { key, ar: anc.r, ac: anc.c, er: nr, ec: nc }; xrPaint();
+            const tgt = pane.querySelector(`.tblock[data-key="${key}"] [data-r="${nr}"][data-c="${nc}"]`); if (tgt) tgt.scrollIntoView({ block: "nearest", inline: "nearest" });
+            return;
+          }
           if (e.key === "Enter") {
             if (e.shiftKey) return go(r - 1, c);
             return go(r + 1, c);
@@ -1322,15 +1565,16 @@
             setRows(s, key, trial);
             markData(s); persist(); renderPane(); toast(res.msg, undo);
           };
+          if (el.classList && el.classList.contains("wcdrop")) {
+            e.preventDefault();
+            toast("Reading the Windchill data…");
+            setTimeout(() => runWcText(txt, "Pasted data"), 30);
+            return;
+          }
           if (el.classList && el.classList.contains("dropzone")) {
             e.preventDefault();
             toast("Reading the SAP report…");
             setTimeout(() => runSapText(txt, "Pasted report"), 30);
-            return;
-          }
-          if (el.classList && el.classList.contains("azbox")) {
-            e.preventDefault();
-            runAnalyze(parseTSV(txt));
             return;
           }
           if (el.classList && el.classList.contains("pastebox")) {
@@ -1343,7 +1587,14 @@
             e.preventDefault();
             const grid = parseTSV(txt);
             const single = grid.length <= 1 && (grid[0] || []).length <= 1;
-            if (single || el.classList.contains("hdr")) {   // one value (or a header cell): stays in this cell, never a block of text
+            const tkey = el.closest(".tblock").dataset.key, rcv = xrMulti() && xr.key === tkey ? xrRect() : null;
+            if (rcv && single && grid.length) {   // one value pasted onto a selected range: fill every cell of it
+              const s = part(state.active), rows = getRows(s, tkey), undo = snapshot(); let n = 0;
+              for (let r = Math.max(rcv.r1, 1); r <= rcv.r2; r++) for (let c = rcv.c1; c <= rcv.c2; c++) if (rows[r]) { rows[r][c] = grid[0][0]; n++; }
+              markData(s); persist(); renderPane(); toast(`Filled ${n} cells.`, undo);
+            } else if (rcv && !single) {            // several cells pasted onto a range: start at its top-left corner
+              gridPaste(tkey, grid, { r: rcv.r1, c: rcv.c1 });
+            } else if (single || el.classList.contains("hdr")) {   // one value (or a header cell): stays in this cell, never a block of text
               document.execCommand("insertText", false, grid.map((r) => r.join(" ")).join(" "));
             } else {                                          // several rows/columns: spread into separate cells from this cell
               gridPaste(el.closest(".tblock").dataset.key, grid, { r: +el.dataset.r, c: +el.dataset.c });
@@ -1429,17 +1680,16 @@
       }
       function xlvSwitch(name) { xlv.sheet = name; xlv.cur = 0; xlvTabs(); xlvJump(); }
       function openExcelView() {
-        if (!origBuf) { toast("The original Excel file isn't stored for this workbook (sample data), so there is nothing to show. Upload the Excel file to use View Excel."); return; }
-        try {
-          if (xlv.buf !== origBuf) { xlv.wb = XLSX.read(origBuf, { type: "array", cellNF: true }); xlv.buf = origBuf; xlv.grids = {}; xlv.matches = {}; xlv.sheet = null; }
-        } catch (e) { toast("Couldn't open the original Excel file."); return; }
+        try {   // rebuilt every time, so it always reflects the latest analysis work
+          xlv.wb = buildUpdatedWorkbook(); xlv.grids = {}; xlv.matches = {};
+        } catch (e) { toast("Couldn't build the updated workbook: " + esc(e.message)); return; }
         const hidden = new Set(((xlv.wb.Workbook && xlv.wb.Workbook.Sheets) || []).map((x, i) => (x.Hidden ? xlv.wb.SheetNames[i] : null)).filter(Boolean));
         xlv.names = xlv.wb.SheetNames.filter((n) => !hidden.has(n));
         if (!xlv.names.includes(xlv.sheet)) xlv.sheet = xlv.names[0];
         let el = $("xlv");
         if (!el) {
           el = document.createElement("div"); el.id = "xlv"; el.className = "xlv hidden";
-          el.innerHTML = `<div class="xlv-top"><div><h3 id="xlvTitle"></h3><div class="sub">Read-only view of the original Excel file, exactly as uploaded</div></div><span class="grow"></span>
+          el.innerHTML = `<div class="xlv-top"><div><h3 id="xlvTitle"></h3><div class="sub">Updated workbook (read-only): your original sheets plus the analysed tabs. This is what Download Excel will give you.</div></div><span class="grow"></span>
             <input type="text" id="xlvQ" placeholder="Find a service part / any text…" autocomplete="off">
             <button class="btn ghost sm" id="xlvPrev" title="Previous match">▲</button><button class="btn ghost sm" id="xlvNext" title="Next match (Enter)">▼</button>
             <span class="sub" id="xlvCount"></span>
@@ -1457,7 +1707,7 @@
           $("xlvBody").onscroll = () => { cancelAnimationFrame(xlv.raf); xlv.raf = requestAnimationFrame(xlvDraw); };
           document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("xlv").classList.contains("hidden")) closeExcelView(); });
         }
-        $("xlvTitle").textContent = state.wb.name;
+        $("xlvTitle").textContent = state.wb.name.replace(/\.xlsx?$/i, "") + " (updated)";
         const pre = state.selected || "";   // the service part chosen in the summary table, if any
         if (pre && !xlv.q) { xlv.q = pre; }
         $("xlvQ").value = xlv.q; $("xlvOnly").checked = xlv.only;
@@ -1497,6 +1747,16 @@
         }
         ws["!ref"] = XLSX.utils.encode_range({ s: ref.s, e: { r: ref.e.r, c: next - 1 } });
       }
+      // A new tab starts from the template's layout only: keep the top block and table headers, drop every sample row
+      // below them (results A8+, Windchill/SAP E8:N, product reference P9+). The template tab itself is never touched.
+      function clearTemplateBody(ws) {
+        Object.keys(ws).forEach((k) => {
+          if (k[0] === "!") return;
+          const a = XLSX.utils.decode_cell(k);
+          if ((a.c <= 14 && a.r >= 7) || (a.c >= 15 && a.r >= 8)) delete ws[k];
+        });
+        if (ws["!merges"]) ws["!merges"] = ws["!merges"].filter((m) => !((m.s.c <= 14 && m.s.r >= 7) || (m.s.c >= 15 && m.s.r >= 8)));
+      }
       function writeStyleSheet(wb, p, tplName) {
         let ws = wb.Sheets[p.id.slice(0, 31)];
         if (!ws) {
@@ -1505,6 +1765,9 @@
           if (ws.B1) ws.B1.v = p.id;
           if (ws.B2) ws.B2.v = p.plant || "Not Found";
         }
+        // new tab (template sample rows) or a tab that already exists in the uploaded file (older results): start the table
+        // areas empty, so only what is on the analysis page ends up in Excel and nothing old is left behind
+        clearTemplateBody(ws);
         const d = p.data;
         putTable(ws, d.results, 6, 0);                                   // A7
         clearRange(ws, 6, 4, 8, 8); putTable(ws, d.windchill, 6, 4);     // E7
@@ -1518,30 +1781,35 @@
           r += 2 + body.length + 1;
         });
       }
-      function downloadExcel() {
+      // the workbook as it would be downloaded: original file + status columns + one analysed tab per service part
+      function buildUpdatedWorkbook() {
         const wbs = state.wb;
+        let wb, tpl = null;
+        if (origBuf) {
+          wb = XLSX.read(origBuf, { type: "array", cellNF: true, cellStyles: true });
+          tpl = wb.SheetNames.find(isTemplateName) || null;
+        } else {
+          wb = XLSX.utils.book_new();
+          const pr = [[]];
+          Object.values(wbs.prodRefPages || {}).sort((a, b) => a.page - b.page).forEach((pg) => {
+            pr.push(["", `Page : ${pg.page}${pg.title ? " - " + pg.title : ""}`]);
+            pg.rows.forEach((r) => pr.push(["", ...r])); pr.push([]);
+          });
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pr), "Prod Ref Related Styles");
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["PartNumber", "Description", "Plant", "Prod Ref Page", "Assigned To"],
+            ...wbs.parts.map((p) => [p.id, p.description, p.plant, p.prodRefPage, p.assignee])]), "Service Parts");
+        }
+        updateServiceParts(wb, wbs.parts);
+        wbs.parts.forEach((p) => { if (p.data && (origBuf ? p.created || p.edited : true)) writeStyleSheet(wb, p, tpl); });
+        wb.Workbook = wb.Workbook || {}; wb.Workbook.CalcPr = { fullCalcOnLoad: true };
+        return wb;
+      }
+      function downloadExcel() {
         try {
-          let wb, tpl = null;
-          if (origBuf) {
-            wb = XLSX.read(origBuf, { type: "array", cellNF: true, cellStyles: true });
-            tpl = wb.SheetNames.find(isTemplateName) || null;
-          } else {
-            wb = XLSX.utils.book_new();
-            const pr = [[]];
-            Object.values(wbs.prodRefPages || {}).sort((a, b) => a.page - b.page).forEach((pg) => {
-              pr.push(["", `Page : ${pg.page}${pg.title ? " - " + pg.title : ""}`]);
-              pg.rows.forEach((r) => pr.push(["", ...r])); pr.push([]);
-            });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pr), "Prod Ref Related Styles");
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["PartNumber", "Description", "Plant", "Prod Ref Page", "Assigned To"],
-              ...wbs.parts.map((p) => [p.id, p.description, p.plant, p.prodRefPage, p.assignee])]), "Service Parts");
-          }
-          updateServiceParts(wb, wbs.parts);
-          wbs.parts.forEach((p) => { if (p.data && (origBuf ? p.created || p.edited : true)) writeStyleSheet(wb, p, tpl); });
-          wb.Workbook = wb.Workbook || {}; wb.Workbook.CalcPr = { fullCalcOnLoad: true };
-          const out = wbs.name.replace(/\.xlsx?$/i, "") + "_updated.xlsx";
+          const wb = buildUpdatedWorkbook();
+          const out = state.wb.name.replace(/\.xlsx?$/i, "") + "_updated.xlsx";
           XLSX.writeFile(wb, out);
-          toast(origBuf ? `Downloaded <code>${esc(out)}</code>.` : `Downloaded <code>${esc(out)}</code>. The original file isn't in memory (sample data or a reload), so this is a rebuilt workbook. Re-upload the original for a closer copy.`);
+          toast(origBuf ? `Downloaded <code>${esc(out)}</code>.` : `Downloaded <code>${esc(out)}</code>. The original file wasn't stored for this workbook, so this is a rebuilt workbook. Re-upload the original Excel for a closer copy.`);
         } catch (err) { toast("Could not build the Excel file: " + esc(err.message)); }
       }
 
@@ -1551,7 +1819,17 @@
         else if (state.view === "summary") renderSummary();
         else renderAnalysis();
       }
+      async function removeOldSample() {   // the built-in sample workbook no longer exists; drop any copy saved earlier
+        try {
+          for (const m of await idbMetas()) {
+            if (m.name !== "482 Amia.xlsx") continue;
+            const rec = await idbGet("wb:" + m.id);
+            if (!rec || !rec.buf) { await idbDel("wb:" + m.id); await idbDel("meta:" + m.id); }
+          }
+        } catch (e) {}
+      }
       async function init() {
+        await removeOldSample();
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem("pdw-state-v4") || "null"); } catch (e) {}
         try {   // one-time move of the old single-workbook save into the library, so earlier work isn't lost
@@ -1566,7 +1844,7 @@
         if (saved) state = { ...state, ...saved, wb: null };
         if (state.libId) {
           const rec = await idbGet("wb:" + state.libId);
-          if (rec && rec.wb) { state.wb = rec.wb; origBuf = rec.buf || null; } else state.libId = null;
+          if (rec && rec.wb) { state.wb = rec.wb; origBuf = rec.buf || null; await backfillServiceStatus(); } else state.libId = null;
         }
         state.view = !state.wb ? "landing" : state.view === "analysis" ? "analysis" : "summary";
         persist();
