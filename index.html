@@ -403,6 +403,12 @@
       .rsel.rl{--l:inset 2px 0 0 #1769e0}
       .rsel.rr{--r:inset -2px 0 0 #1769e0}
       .xr-drag,.xr-drag *{user-select:none !important;-webkit-user-select:none !important}
+      .srclist{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+      .srcrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fafcff}
+      .srcrow.on{border-color:#9ec1f5;background:#eef5ff}
+      .srcpick{display:flex;gap:8px;align-items:center;min-width:110px;cursor:pointer}
+      .srcpick input{width:auto;min-width:0}
+      .srctags{flex:1;margin:0}
       .wchead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 6px;font-size:13px}
       .wctext{width:100%;padding:10px 12px;border:1px solid #cbd5df;border-radius:8px;font:13px Consolas,"Segoe UI",monospace;resize:vertical;margin-bottom:10px;background:#fff}
       .azsum{font-size:13px;margin-top:10px;color:#4a5b70;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -946,7 +952,7 @@
         return w;
       }
       /* ---------- Windchill Where Used: style / component matcher ---------- */
-      const wcRuns = {};   // last Windchill export loaded per service part (kept in memory only)
+      const wcData = {};   // last Windchill export loaded per service part (kept in memory only)
       const wcClean = (v) => String(v == null ? "" : v).replace(/\u00a0/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
       const wcNorm = (v) => wcClean(v).toLocaleUpperCase();
       function parseComponents(text) {
@@ -1004,7 +1010,6 @@
         return { req, eligible: recs.length, full, partial };
       }
       /* ---------- SAP Where Used: HTML report matcher ---------- */
-      const sapRuns = {};   // results of the last report loaded per service part (kept in memory only)
       const sNorm = (v) => String(v || "").replace(/\u00a0/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
       const sKey = (v) => sNorm(v).toLocaleUpperCase();
       function parseSapReport(html) {
@@ -1092,76 +1097,82 @@
       function parseSapAuto(text) {
         return String(text).trimStart().startsWith("<") ? parseSapReport(text) : parseSapLines(String(text).split(/\r?\n/));
       }
+      /* ---------- Sources (one per batch of components) for the Windchill and SAP matchers ---------- */
+      const srcUi = {};   // active tab and unticked styles per service part (kept in memory only)
+      const srcKey = (kind) => (kind === "wc" ? "wcSources" : "sapSources");
+      const srcKind = () => (state.tab === "windchill" ? "wc" : "sap");
+      const srcState = (kind, s) => srcUi[kind + ":" + s.id] || (srcUi[kind + ":" + s.id] = { tab: "full", off: new Set() });
+      // ticked sources -> styles that are a full match in EVERY ticked source, and the combined list of their components
+      function srcCombine(list) {
+        const on = list.filter((x) => x.on), comps = [], seen = new Set();
+        on.forEach((x) => x.comps.forEach((c) => { const k = c.toUpperCase(); if (!seen.has(k)) { seen.add(k); comps.push(c); } }));
+        let styles = [];
+        if (on.length) {
+          const sets = on.map((x) => new Set(x.full.map((f) => f.style.toUpperCase())));
+          styles = on[0].full.filter((f) => sets.every((st) => st.has(f.style.toUpperCase()))).map((f) => {
+            let desc = f.desc;
+            if (!desc) for (const x of on) { const m = x.full.find((g) => g.style.toUpperCase() === f.style.toUpperCase()); if (m && m.desc) { desc = m.desc; break; } }
+            return { style: f.style, desc };
+          });
+        }
+        return { on, comps, styles };
+      }
+      function srcHTML(kind, s) {
+        const list = s[srcKey(kind)] || [], ui = srcState(kind, s), LIMIT = 300;
+        if (!list.length) return `<div class="hint" style="margin-top:12px">No source yet. ${kind === "wc" ? "Enter the components of your first batch, then paste or drop the Windchill data." : "Paste or drop your first SAP report."} Add one source per batch, then tick the sources you want to combine.</div>`;
+        let h = `<div class="srclist">${list.map((x) => `<div class="srcrow ${x.on ? "on" : ""}">
+            <label class="srcpick"><input type="checkbox" data-srcon="${esc(x.id)}" ${x.on ? "checked" : ""}> <b>${esc(x.label)}</b></label>
+            <span class="saptags srctags" title="${esc(x.comps.join(", "))}">${x.comps.slice(0, 6).map((c) => `<span class="saptag">${esc(c)}</span>`).join("")}${x.comps.length > 6 ? `<span class="hint">+${x.comps.length - 6} more</span>` : ""}</span>
+            <span class="hint">${esc(x.file)} · ${x.full.length} full · ${x.partialAll != null ? x.partialAll : x.partial.length} partial</span>
+            <button class="btn ghost sm" data-act="srcDel" data-id="${esc(x.id)}" title="Remove this source">✕</button></div>`).join("")}</div>`;
+        const c = srcCombine(list);
+        if (!c.on.length) return h + '<div class="warn" style="margin-top:10px">Tick at least one source to see its styles.</div>';
+        const picked = c.styles.filter((f) => !ui.off.has(f.style.toUpperCase()));
+        const partials = [];
+        c.on.forEach((x) => x.partial.forEach((m) => partials.push({ ...m, src: x.label, total: x.comps.length })));
+        h += `<div class="sapstats"><div class="sapstat"><b>${c.on.length}</b>Sources selected</div><div class="sapstat"><b>${c.comps.length}</b>Components in total</div>
+          <div class="sapstat"><b>${c.styles.length}</b>Styles in all selected sources</div><div class="sapstat"><b>${partials.length}</b>Partial matches</div></div>
+          <div class="sapbar"><button class="btn sm ${ui.tab === "full" ? "primary" : "ghost"}" data-act="srcTab" data-tab="full">Full matches</button>
+            <button class="btn sm ${ui.tab === "partial" ? "primary" : "ghost"}" data-act="srcTab" data-tab="partial">Partial matches</button></div>`;
+        if (ui.tab === "full") {
+          h += c.styles.length ? `<div class="hint">Styles that are a full match in every ticked source (${c.on.length === 1 ? "1 source" : c.on.length + " sources"}).</div>
+            <div class="sapbar"><button class="btn primary sm" id="srcInsBtn" data-act="srcInsert">Insert ${picked.length} selected into table</button>
+              <button class="btn ghost sm" data-act="srcCopy">Copy selected</button>
+              <label><input type="checkbox" data-srcall ${picked.length === c.styles.length ? "checked" : ""}> Select all</label></div>
+            <div class="table-wrap" style="max-height:300px"><table><thead><tr><th class="rn"></th><th>Style</th><th>Description</th></tr></thead><tbody>${c.styles.slice(0, LIMIT).map((f) =>
+              `<tr style="cursor:auto"><td class="rn sapchk"><input type="checkbox" data-srci="${esc(f.style.toUpperCase())}" ${ui.off.has(f.style.toUpperCase()) ? "" : "checked"}></td><td>${esc(f.style)}</td><td>${esc(f.desc)}</td></tr>`).join("")}</tbody></table></div>
+            ${c.styles.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${c.styles.length}. All ticked styles are still inserted.</div>` : ""}`
+            : '<div class="warn">No style is a full match in all the ticked sources. Untick a source to widen the result.</div>';
+        } else {
+          h += partials.length ? `<div class="table-wrap" style="max-height:300px"><table><thead><tr><th>Style</th><th>Description</th><th>Found</th><th>Missing components</th><th>Source</th></tr></thead><tbody>${partials.slice(0, LIMIT).map((m) =>
+            `<tr style="cursor:auto"><td>${esc(m.style)}</td><td>${esc(m.desc)}</td><td>${m.found} / ${m.total}</td><td>${esc((m.missing || []).join(", "))}</td><td>${esc(m.src)}</td></tr>`).join("")}</tbody></table></div>
+            ${partials.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${partials.length}.</div>` : ""}` : '<div class="hint">No partial matches found.</div>';
+        }
+        return h;
+      }
       function sapBlock(s) {
-        const run = sapRuns[s.id], o = { sapAppend: true, ...(s.azOpts || {}) }, a = s.sapAz, LIMIT = 300;
-        let h = `<div class="azwrap">
+        const o = { sapAppend: true, ...(s.azOpts || {}) }, a = s.sapAz;
+        return `<div class="azwrap">
           <div class="toolbar"><div><b>SAP Report Matcher</b></div></div>
           <div class="azopts"><label><input type="checkbox" data-azopt="sapAppend" ${o.sapAppend ? "checked" : ""}> Add to existing styles (untick to replace them)</label></div>
-          <div class="pastebox dropzone" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste the SAP report, or drag and drop the saved .html file here."></div>
+          <div class="pastebox dropzone" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste a SAP report (one report = one source), or drag and drop the saved .html file here."></div>
           <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="sapPick">Choose file…</button><span class="hint">.html, .htm or .txt</span></div>
-          <input type="file" id="sapFile" accept=".html,.htm,.txt,text/html,text/plain" hidden>`;
-        if (a) h += `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>`;
-        if (run) {
-          h += `<div class="sapstats">
-            <div class="sapstat"><b>${run.req.length}</b>Required components</div><div class="sapstat"><b>${run.rowCount}</b>Rows read</div>
-            <div class="sapstat"><b>${run.full.length}</b>Full matches</div><div class="sapstat"><b>${run.partial.length}</b>Partial matches</div></div>
-            <div class="hint">Components from ${esc(run.file)}:</div>
-            <div class="saptags">${run.req.map((c) => `<span class="saptag">${esc(c)}</span>`).join("")}</div>
-            <div class="sapbar"><button class="btn sm ${run.tab === "full" ? "primary" : "ghost"}" data-act="sapTab" data-tab="full">Full matches</button>
-              <button class="btn sm ${run.tab === "partial" ? "primary" : "ghost"}" data-act="sapTab" data-tab="partial">Partial matches</button></div>`;
-          if (run.tab === "full") {
-            h += run.full.length ? `<div class="sapbar"><button class="btn primary sm" id="sapInsBtn" data-act="sapInsert">Insert ${run.sel.size} selected into table</button>
-              <button class="btn ghost sm" data-act="sapCopy">Copy selected</button>
-              <label><input type="checkbox" data-sapall ${run.sel.size === run.full.length ? "checked" : ""}> Select all</label></div>
-              <div class="table-wrap" style="max-height:300px"><table><thead><tr><th class="rn"></th><th>Style</th><th>Description</th></tr></thead><tbody>${run.full.slice(0, LIMIT).map((x, i) =>
-                `<tr style="cursor:auto"><td class="rn sapchk"><input type="checkbox" data-sapi="${i}" ${run.sel.has(i) ? "checked" : ""}></td><td>${esc(x.material)}</td><td>${esc(x.description)}</td></tr>`).join("")}</tbody></table></div>
-              ${run.full.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${run.full.length}. All ticked styles are still inserted.</div>` : ""}`
-              : `<div class="warn">No style contains every required component. Check that the report includes the full component list and data table.</div>`;
-          } else {
-            h += run.partial.length ? `<div class="table-wrap" style="max-height:300px"><table><thead><tr><th>Style</th><th>Description</th><th>Matched</th><th>Missing components</th></tr></thead><tbody>${run.partial.slice(0, LIMIT).map((x) =>
-              `<tr style="cursor:auto"><td>${esc(x.material)}</td><td>${esc(x.description)}</td><td>${x.matched} / ${run.req.length}</td><td>${esc(x.missing.join(", "))}</td></tr>`).join("")}</tbody></table></div>
-              ${run.partial.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${run.partial.length}.</div>` : ""}` : `<div class="hint">No partial matches found.</div>`;
-          }
-        }
-        return h + "</div>";
-      }
-      function wcResultsHTML(s) {
-        const run = wcRuns[s.id], LIMIT = 300;
-        if (!run) return '<div id="wcResults"></div>';
-        if (!run.res) return '<div id="wcResults"><div class="warn" style="margin-top:12px">Enter the component list above and the matching styles will appear here.</div></div>';
-        const r = run.res;
-        let h = `<div id="wcResults"><div class="sapstats">
-          <div class="sapstat"><b>${r.req.length}</b>Required components</div><div class="sapstat"><b>${r.eligible}</b>Eligible rows checked</div>
-          <div class="sapstat"><b>${r.full.length}</b>Full matches</div><div class="sapstat"><b>${r.partial.length}</b>Partial matches</div></div>
-          <div class="saptags">${r.req.map((c) => `<span class="saptag">${esc(c)}</span>`).join("")}</div>
-          <div class="sapbar"><button class="btn sm ${run.tab === "full" ? "primary" : "ghost"}" data-act="wcTab" data-tab="full">Full matches</button>
-            <button class="btn sm ${run.tab === "partial" ? "primary" : "ghost"}" data-act="wcTab" data-tab="partial">Partial matches</button></div>`;
-        if (run.tab === "full") {
-          h += r.full.length ? `<div class="sapbar"><button class="btn primary sm" id="wcInsBtn" data-act="wcInsert">Insert ${run.sel.size} selected into table</button>
-            <button class="btn ghost sm" data-act="wcCopy">Copy selected</button>
-            <label><input type="checkbox" data-wcall ${run.sel.size === r.full.length ? "checked" : ""}> Select all</label></div>
-            <div class="table-wrap" style="max-height:300px"><table><thead><tr><th class="rn"></th><th>Style</th><th>Style description</th><th>Components found</th></tr></thead><tbody>${r.full.slice(0, LIMIT).map((x, i) =>
-              `<tr style="cursor:auto"><td class="rn sapchk"><input type="checkbox" data-wci="${i}" ${run.sel.has(i) ? "checked" : ""}></td><td>${esc(x.style)}</td><td>${esc(x.desc)}</td><td>${x.found} / ${r.req.length}</td></tr>`).join("")}</tbody></table></div>
-            ${r.full.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${r.full.length}. All ticked styles are still inserted.</div>` : ""}`
-            : '<div class="warn">No style contains every requested component.</div>';
-        } else {
-          h += r.partial.length ? `<div class="table-wrap" style="max-height:300px"><table><thead><tr><th>Style</th><th>Style description</th><th>Found</th><th>Missing components</th></tr></thead><tbody>${r.partial.slice(0, LIMIT).map((x) =>
-            `<tr style="cursor:auto"><td>${esc(x.style)}</td><td>${esc(x.desc)}</td><td>${x.found} / ${r.req.length}</td><td>${esc(x.missing.join(", "))}</td></tr>`).join("")}</tbody></table></div>
-            ${r.partial.length > LIMIT ? `<div class="hint">Showing the first ${LIMIT} of ${r.partial.length}.</div>` : ""}` : '<div class="hint">No partial matches found.</div>';
-        }
-        return h + '<div class="hint" style="margin-top:8px">Only rows with Level Indicator = STYLE are checked. Styles starting with SN or ending in X are left out.</div></div>';
+          <input type="file" id="sapFile" accept=".html,.htm,.txt,text/html,text/plain" hidden>
+          ${a ? `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>` : ""}
+          <div id="srcBox">${srcHTML("sap", s)}</div></div>`;
       }
       function wcBlock(s) {
-        const a = s.wcAz;
+        const a = s.wcAz, data = wcData[s.id];
         return `<div class="azwrap">
           <div class="toolbar"><div><b>Windchill Style Matcher</b></div></div>
-          <div class="wchead"><span><b>Component list</b> <span class="hint">separate with commas, spaces or new lines</span></span></div>
+          <div class="wchead"><span><b>Components of this batch</b> <span class="hint">separate with commas, spaces or new lines</span></span><button class="btn primary sm" data-act="wcAdd" ${data ? "" : "disabled"}>Add as new source</button></div>
           <textarea id="wcComps" class="wctext" rows="2" placeholder="Example: 895046204, 895046252; 900748200">${esc(s.wcComps || "")}</textarea>
           <div class="pastebox dropzone wcdrop" contenteditable="true" data-placeholder="Click here and press Ctrl+V to paste the Windchill export (copy the whole table from Excel), or drag and drop the Excel file here."></div>
-          <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="wcPick">Choose file…</button><span class="hint">.xlsx, .xls, .xlsm or .csv</span></div>
+          <div class="sapbar" style="margin:6px 0 0"><button class="btn ghost sm" data-act="wcPick">Choose file…</button><span class="hint">.xlsx, .xls, .xlsm or .csv</span>
+            <span class="hint">${data ? `· Data loaded: ${data.recs.length} eligible rows from ${esc(data.file)}. For the next batch, change the components and press Add as new source.` : "· No data loaded yet."}</span></div>
           <input type="file" id="wcFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
           ${a ? `<div class="azsum"><span>Last insert ${esc(fmtDate(a.at))} from ${esc(a.file)}: added <b>${a.added}</b> styles${a.comps ? ` and <b>${a.comps}</b> components` : ""} (<b>${a.total}</b> styles now in the table).</span></div>` : ""}
-          ${wcResultsHTML(s)}</div>`;
+          <div id="srcBox">${srcHTML("wc", s)}</div></div>`;
       }
       function tableBlock(key, title, rows) {
         const w = rect(rows);
@@ -1223,19 +1234,27 @@
         const pane = $("pane");
         const isCell = (el) => el && el.dataset && el.dataset.r !== undefined && el.isContentEditable;
         const snapshot = () => { const s = part(state.active), before = JSON.stringify({ d: s.data, m: s.prodrefMissing, a: s.az || null, sa: s.sapAz || null, wa: s.wcAz || null }); return () => { const o = JSON.parse(before); s.data = o.d; s.prodrefMissing = o.m; s.az = o.a || undefined; s.sapAz = o.sa || undefined; s.wcAz = o.wa || undefined; sel = null; persist(); renderPane(); }; };
-        function wcRecompute(s) {
-          const run = wcRuns[s.id]; if (!run) return;
-          const req = parseComponents(s.wcComps || "");
-          run.res = req.length ? wcMatch(run.recs, req) : null;
-          run.sel = new Set(run.res ? run.res.full.map((_, i) => i) : []);
+        const srcRefresh = (s) => { const el = $("srcBox"); if (el) el.innerHTML = srcHTML(srcKind(), s); };
+        function addSource(kind, s, d) {
+          const list = s[srcKey(kind)] || (s[srcKey(kind)] = []);
+          const n = 1 + list.reduce((m, x) => Math.max(m, x.n || 0), 0);
+          list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n, label: "Batch " + n, file: d.file, comps: d.comps, eligible: d.eligible,
+            full: d.full, partial: d.partial.slice(0, 500), partialAll: d.partial.length, on: true });
+          srcState(kind, s).off.clear(); markData(s); persist(); renderPane();
+          toast(`Batch ${n} added: ${d.full.length} full match${d.full.length === 1 ? "" : "es"} and ${d.partial.length} partial.`);
         }
-        const wcRefresh = (s) => { const el = $("wcResults"); if (el) el.outerHTML = wcResultsHTML(s); };
+        function addWcSource(s) {
+          const data = wcData[s.id], req = parseComponents(s.wcComps || "");
+          if (!data) { toast("Paste or drop the Windchill data first."); return; }
+          if (!req.length) { toast("Enter the components of this batch first."); return; }
+          const res = wcMatch(data.recs, req);
+          addSource("wc", s, { file: data.file, comps: req, eligible: res.eligible, full: res.full, partial: res.partial });
+        }
         function applyWcRecs(recs, label) {
           const s = part(state.active);
-          wcRuns[s.id] = { file: label, recs, tab: "full" };
-          wcRecompute(s); renderPane();
-          const r = wcRuns[s.id].res;
-          toast(r ? `${r.full.length} full match${r.full.length === 1 ? "" : "es"} and ${r.partial.length} partial found.` : `${recs.length} eligible rows read. Now enter the component list.`);
+          wcData[s.id] = { file: label, recs };
+          if (parseComponents(s.wcComps || "").length) addWcSource(s);
+          else { renderPane(); toast(`${recs.length} eligible rows read. Enter the components of this batch, then press Add as new source.`); }
         }
         function runWcText(text, label) {
           if (!text || !text.trim()) { toast("Nothing to read: the pasted data is empty."); return; }
@@ -1254,35 +1273,35 @@
             applyWcRecs(recs, file.name);
           } catch (err) { toast("Couldn't read that file. Try saving it as .xlsx and choose it again."); }
         }
-        function insertWc(s) {
-          const run = wcRuns[s.id]; if (!run || !run.res) return;
-          const picks = [...run.sel].sort((x, y) => x - y).map((i) => run.res.full[i]);
+        const srcPicks = (kind, s) => { const ui = srcState(kind, s), c = srcCombine(s[srcKey(kind)] || []); return { c, picks: c.styles.filter((f) => !ui.off.has(f.style.toUpperCase())) }; };
+        // ticked sources -> table: components first (one per row), the styles + descriptions start right under the last component
+        function insertSources(kind, s) {
+          const { c, picks } = srcPicks(kind, s);
+          if (!c.on.length) { toast("Tick at least one source first."); return; }
           if (!picks.length) { toast("Tick at least one style first."); return; }
-          const rows = s.data.windchill;
+          const rows = s.data[kind === "wc" ? "windchill" : "sap"], append = kind === "wc" ? true : ({ sapAppend: true, ...(s.azOpts || {}) }).sapAppend;
           while (rows[0].length < 4) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
           const w = rows[0].length;
-          // styles + descriptions -> Styles / Description columns (new ones are added under the existing ones)
-          const existing = rows.slice(1).filter((r) => String(r[2] || "").trim()).map((r) => [String(r[2]).trim(), String(r[3] || "").trim()]);
+          const existing = append ? rows.slice(1).filter((r) => String(r[2] || "").trim()).map((r) => [String(r[2]).trim(), String(r[3] || "").trim()]) : [];
           const seen = new Set(existing.map((q) => q[0].toUpperCase())), add = [];
           picks.forEach((x) => { const k = x.style.toUpperCase(); if (!seen.has(k)) { seen.add(k); add.push([x.style, x.desc]); } });
-          // the component list -> Service Part Component column
-          const existingC = rows.slice(1).map((r) => String(r[1] || "").trim()).filter(Boolean);
-          const seenC = new Set(existingC.map((c) => c.toUpperCase())), addC = [];
-          run.res.req.forEach((c) => { const k = c.toUpperCase(); if (!seenC.has(k)) { seenC.add(k); addC.push(c); } });
+          const existingC = append ? rows.slice(1).map((r) => String(r[1] || "").trim()).filter(Boolean) : [];
+          const seenC = new Set(existingC.map((x) => x.toUpperCase())), addC = [];
+          c.comps.forEach((x) => { const k = x.toUpperCase(); if (!seenC.has(k)) { seenC.add(k); addC.push(x); } });
           if (!add.length && !addC.length) { toast("Nothing new: those styles and components are already in the table."); return; }
           const undo = snapshot(), all = [...existing, ...add], allC = [...existingC, ...addC];
           for (let r = 1; r < rows.length; r++) { rows[r][1] = ""; rows[r][2] = ""; rows[r][3] = ""; }
           const ensure = (i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); };
-          allC.forEach((c, i) => { ensure(i); rows[i + 1][1] = c; });   // components first, one per row
-          const off = allC.length;                                       // styles + descriptions start right under the last component
+          allC.forEach((x, i) => { ensure(i); rows[i + 1][1] = x; });
+          const off = allC.length;
           all.forEach((q, i) => { ensure(off + i); rows[off + 1 + i][2] = q[0]; rows[off + 1 + i][3] = q[1]; });
-          s.wcAz = { file: run.file, added: add.length, comps: addC.length, total: all.length, at: new Date().toISOString() };
+          const info = { file: c.on.map((x) => x.label).join(" + "), added: add.length, comps: addC.length, total: all.length, at: new Date().toISOString() };
+          if (kind === "wc") s.wcAz = info; else s.sapAz = info;
           markData(s); persist(); renderPane();
-          toast(`Added ${add.length} styles and ${addC.length} components (${all.length} styles, ${allC.length} components in total).`, undo);
+          toast(append ? `Added ${add.length} styles and ${addC.length} components (${all.length} styles, ${allC.length} components in total).` : `Table now has ${all.length} styles and ${allC.length} components (old ones replaced).`, undo);
         }
-        function copyWc(s) {
-          const run = wcRuns[s.id]; if (!run || !run.res) return;
-          const picks = [...run.sel].sort((x, y) => x - y).map((i) => run.res.full[i]);
+        function copySources(kind, s) {
+          const { picks } = srcPicks(kind, s);
           if (!picks.length) { toast("Tick at least one style first."); return; }
           const text = picks.map((x) => `${x.style}\t${x.desc}`.replace(/[\r\n]+/g, " ")).join("\r\n");
           (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(`${picks.length} styles copied (Style and Description, no header).`), () => toast("Couldn't copy automatically."));
@@ -1300,10 +1319,9 @@
           if (tg.classList.contains("wcdrop")) analyzeWcFile(f); else analyzeSapFile(f);
         };
         function applySapData(data, label) {
-          const s = part(state.active);
-          sapRuns[s.id] = { file: label, ...data, sel: new Set(data.full.map((_, i) => i)), tab: "full" };
-          renderPane();
-          toast(`${data.full.length} full match${data.full.length === 1 ? "" : "es"} and ${data.partial.length} partial found.`);
+          addSource("sap", part(state.active), { file: label, comps: data.req, eligible: data.rowCount,
+            full: data.full.map((x) => ({ style: x.material, desc: x.description })),
+            partial: data.partial.map((x) => ({ style: x.material, desc: x.description, found: x.matched, missing: x.missing })) });
         }
         function runSapText(text, label) {
           if (!text || !text.trim()) { toast("Nothing to read: the pasted text or file is empty."); return; }
@@ -1312,40 +1330,6 @@
         async function analyzeSapFile(file) {
           if (!/\.(html?|txt)$/i.test(file.name)) { toast("Please choose the SAP report saved as .html, .htm or .txt."); return; }
           try { runSapText(await file.text(), file.name); } catch (err) { toast("Couldn't read that file."); }
-        }
-        const sapPicks = (run) => [...run.sel].sort((x, y) => x - y).map((i) => run.full[i]);
-        function insertSap(s) {
-          const run = sapRuns[s.id]; if (!run) return;
-          const picks = sapPicks(run); if (!picks.length) { toast("Tick at least one style first."); return; }
-          const o = { sapAppend: true, ...(s.azOpts || {}) }, rows = s.data.sap;
-          while (rows[0].length < 4) { rows[0].push("Column " + (rows[0].length + 1)); for (let r = 1; r < rows.length; r++) rows[r].push(""); }
-          const w = rows[0].length;
-          // styles + descriptions -> Style / Description columns
-          const existing = o.sapAppend ? rows.slice(1).filter((r) => String(r[2] || "").trim()).map((r) => [String(r[2]).trim(), String(r[3] || "").trim()]) : [];
-          const seen = new Set(existing.map((q) => q[0].toUpperCase())), add = [];
-          picks.forEach((x) => { const k = x.material.toUpperCase(); if (!seen.has(k)) { seen.add(k); add.push([x.material, x.description]); } });
-          // the required components from the report -> Component column
-          const existingC = o.sapAppend ? rows.slice(1).map((r) => String(r[1] || "").trim()).filter(Boolean) : [];
-          const seenC = new Set(existingC.map((c) => c.toUpperCase())), addC = [];
-          run.req.forEach((c) => { const k = c.toUpperCase(); if (!seenC.has(k)) { seenC.add(k); addC.push(c); } });
-          if (!add.length && !addC.length) { toast("Nothing new: those styles and components are already in the table."); return; }
-          const undo = snapshot(), all = [...existing, ...add], allC = [...existingC, ...addC];
-          for (let r = 1; r < rows.length; r++) { rows[r][1] = ""; rows[r][2] = ""; rows[r][3] = ""; }
-          const ensure = (i) => { while (rows.length <= i + 1) rows.push(Array(w).fill("")); };
-          allC.forEach((c, i) => { ensure(i); rows[i + 1][1] = c; });   // components first, one per row
-          const off = allC.length;                                       // styles + descriptions start right under the last component
-          all.forEach((q, i) => { ensure(off + i); rows[off + 1 + i][2] = q[0]; rows[off + 1 + i][3] = q[1]; });
-          s.sapAz = { file: run.file, added: add.length, comps: addC.length, total: all.length, at: new Date().toISOString() };
-          markData(s); persist(); renderPane();
-          toast(o.sapAppend
-            ? `Added ${add.length} styles and ${addC.length} components (${all.length} styles, ${allC.length} components in total).`
-            : `Table now has ${all.length} styles and ${allC.length} components (old ones replaced).`, undo);
-        }
-        function copySap(s) {
-          const run = sapRuns[s.id]; if (!run) return;
-          const picks = sapPicks(run); if (!picks.length) { toast("Tick at least one style first."); return; }
-          const text = picks.map((x) => `${x.material}\t${x.description}`.replace(/[\r\n]+/g, " ")).join("\r\n");
-          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(`${picks.length} styles copied (Style and Description, no header).`), () => toast("Couldn't copy automatically."));
         }
         pane.onmousedown = (e) => { if (e.target.closest("[data-act]")) e.preventDefault(); };   // keep the selected cell while clicking + Row / + Column
         pane.onclick = (e) => {
@@ -1356,13 +1340,12 @@
             toast("Prod Ref pages re-pulled from the workbook.", undo); return;
           }
           if (act === "sapPick") { const f = $("sapFile"); if (f) f.click(); return; }
-          if (act === "sapTab") { const r = sapRuns[s.id]; if (r) { r.tab = b.dataset.tab; renderPane(); } return; }
-          if (act === "sapInsert") { insertSap(s); return; }
           if (act === "wcPick") { const f = $("wcFile"); if (f) f.click(); return; }
-          if (act === "wcTab") { const r = wcRuns[s.id]; if (r) { r.tab = b.dataset.tab; wcRefresh(s); } return; }
-          if (act === "wcInsert") { insertWc(s); return; }
-          if (act === "wcCopy") { copyWc(s); return; }
-          if (act === "sapCopy") { copySap(s); return; }
+          if (act === "wcAdd") { addWcSource(s); return; }
+          if (act === "srcDel") { const k = srcKey(srcKind()); s[k] = (s[k] || []).filter((x) => x.id !== b.dataset.id); persist(); srcRefresh(s); return; }
+          if (act === "srcTab") { srcState(srcKind(), s).tab = b.dataset.tab; srcRefresh(s); return; }
+          if (act === "srcInsert") { insertSources(srcKind(), s); return; }
+          if (act === "srcCopy") { copySources(srcKind(), s); return; }
           if (isCell(document.activeElement)) saveCell(document.activeElement);   // keep what was just typed before the table changes
           const key = b.closest(".tblock").dataset.key, rows = getRows(s, key), w = rect(rows);
           const ae = document.activeElement, aeBlk = isCell(ae) && ae.closest(".tblock");
@@ -1392,20 +1375,15 @@
           const t = e.target;
           if (t.id === "sapFile") { const f = t.files && t.files[0]; if (f) analyzeSapFile(f); t.value = ""; return; }
           if (t.id === "wcFile") { const f = t.files && t.files[0]; if (f) analyzeWcFile(f); t.value = ""; return; }
-          const wrun = wcRuns[state.active];
-          if (wrun && wrun.res && t.dataset && (t.dataset.wci !== undefined || t.dataset.wcall !== undefined)) {
-            if (t.dataset.wcall !== undefined) { wrun.sel = t.checked ? new Set(wrun.res.full.map((_, i) => i)) : new Set(); pane.querySelectorAll("[data-wci]").forEach((x) => { x.checked = t.checked; }); }
-            else if (t.checked) wrun.sel.add(+t.dataset.wci); else wrun.sel.delete(+t.dataset.wci);
-            const wb = $("wcInsBtn"); if (wb) wb.textContent = `Insert ${wrun.sel.size} selected into table`;
-            const wall = pane.querySelector("[data-wcall]"); if (wall) wall.checked = wrun.sel.size === wrun.res.full.length;
-            return;
-          }
-          const run = sapRuns[state.active];
-          if (run && t.dataset && (t.dataset.sapi !== undefined || t.dataset.sapall !== undefined)) {
-            if (t.dataset.sapall !== undefined) { run.sel = t.checked ? new Set(run.full.map((_, i) => i)) : new Set(); pane.querySelectorAll("[data-sapi]").forEach((x) => { x.checked = t.checked; }); }
-            else if (t.checked) run.sel.add(+t.dataset.sapi); else run.sel.delete(+t.dataset.sapi);
-            const btn = $("sapInsBtn"); if (btn) btn.textContent = `Insert ${run.sel.size} selected into table`;
-            const all = pane.querySelector("[data-sapall]"); if (all) all.checked = run.sel.size === run.full.length;
+          if (t.dataset && (t.dataset.srcon !== undefined || t.dataset.srci !== undefined || t.dataset.srcall !== undefined)) {
+            const kind = srcKind(), ps = part(state.active), list = ps[srcKey(kind)] || [], ui = srcState(kind, ps);
+            if (t.dataset.srcon !== undefined) { const x = list.find((y) => y.id === t.dataset.srcon); if (x) x.on = t.checked; persist(); srcRefresh(ps); return; }
+            const all = srcCombine(list).styles;
+            if (t.dataset.srcall !== undefined) { ui.off = t.checked ? new Set() : new Set(all.map((f) => f.style.toUpperCase())); srcRefresh(ps); return; }
+            if (t.checked) ui.off.delete(t.dataset.srci); else ui.off.add(t.dataset.srci);
+            const n = all.filter((f) => !ui.off.has(f.style.toUpperCase())).length;
+            const btn = $("srcInsBtn"); if (btn) btn.textContent = `Insert ${n} selected into table`;
+            const sa = pane.querySelector("[data-srcall]"); if (sa) sa.checked = n === all.length;
             return;
           }
           if (!t.dataset || !t.dataset.azopt) return;
@@ -1423,12 +1401,10 @@
           if (t.classList && t.classList.contains("dropzone") && !(e.ctrlKey || e.metaKey) && e.key !== "Tab") e.preventDefault();
         });
         pane.addEventListener("focusout", (e) => { if (isCell(e.target)) saveCell(e.target); });
-        let wcTimer = null;
         pane.addEventListener("input", (e) => {
           if (isCell(e.target)) { saveCell(e.target, true); return; }
           if (e.target.id === "wcComps") {
             const s = part(state.active); s.wcComps = e.target.value; persist();
-            clearTimeout(wcTimer); wcTimer = setTimeout(() => { wcRecompute(s); wcRefresh(s); }, 300);
           }
         });   // keep typed text saved as you type
         /* ----- click-and-drag range selection, like Excel ----- */
@@ -1471,6 +1447,7 @@
             e.preventDefault(); xr = { key, ar: sel.r, ac: sel.c, er: r, ec: cc }; xrPaint(); return;
           }
           if (xr) { xr = null; xrPaint(); }
+          const sg = getSelection(); if (sg && !sg.isCollapsed) sg.removeAllRanges();   // nothing selected under the pointer, so the browser cannot start dragging text
           drag = { key, ar: r, ac: cc, moved: false, x: e.clientX, y: e.clientY };
           clearInterval(dragTimer);
           dragTimer = setInterval(() => {   // keep scrolling while the pointer rests near the edge of the table
@@ -1491,6 +1468,7 @@
         });
         on(document, "mouseup", () => { if (drag) endDrag(); });
         on(pane, "selectstart", (e) => { if (drag && drag.moved) e.preventDefault(); });
+        on(pane, "dragstart", (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (n && n.closest(".tblock")) e.preventDefault(); });   // never drag cell text to another cell
         on(document, "mousedown", (e) => { if (xr && !pane.contains(e.target)) { xr = null; xrPaint(); } });
         function xrText() {
           const rc = xrRect(), rows = getRows(part(state.active), xr.key), out = [];
