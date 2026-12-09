@@ -369,6 +369,8 @@
       .xlv-body td{height:24px;max-height:24px;padding:0 6px;border-right:1px solid #e3e8ef;border-bottom:1px solid #e3e8ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .xlv-body td.rn,.xlv-body th.rn{position:sticky;left:0;z-index:2;background:#eef1f5;color:#475569;text-align:center;border-right:1px solid #b9c3d3;font-weight:600}
       .xlv-body th.rn{z-index:4}
+      .xlv-body{user-select:none;-webkit-user-select:none}
+      .xlv-body td.rn.hl,.xlv-body th.hl{background:#cfe0ff;color:#0b3a8a}
       .xlv-body td.hit{background:#fff3a3}
       .xlv-body tr.cur td{box-shadow:inset 0 -2px 0 #1769e0,inset 0 2px 0 #1769e0}
       .xlv-body tr.cur td.rn{background:#cfe0ff;color:#0b3a8a}
@@ -1583,7 +1585,7 @@
 
       /* ---------- View Excel: read-only copy of the original workbook, tab to tab, with search ---------- */
       const XL_ROW = 24;
-      const xlv = { wb: null, buf: null, sheet: null, grids: {}, q: "", only: false, matches: {}, cur: 0, names: [] };
+      const xlv = { wb: null, buf: null, sheet: null, grids: {}, q: "", only: false, matches: {}, cur: 0, names: [], xs: null };
       function xlvGrid(name) {
         if (xlv.grids[name]) return xlv.grids[name];
         const ws = xlv.wb.Sheets[name];
@@ -1627,7 +1629,7 @@
         const H = body.clientHeight || 600, st = body.scrollTop;
         const first = Math.max(0, Math.floor(st / XL_ROW) - 12), last = Math.min(total, Math.ceil((st + H) / XL_ROW) + 12);
         const curRow = (xlv.matches[xlv.sheet] || [])[xlv.cur];
-        const colsHead = Array.from({ length: g.ncols }, (_, c) => `<th>${XLSX.utils.encode_col(g.c0 + c)}</th>`).join("");
+        const colsHead = Array.from({ length: g.ncols }, (_, c) => `<th data-col="${c}">${XLSX.utils.encode_col(g.c0 + c)}</th>`).join("");
         let h = `<table style="width:${56 + g.widths.reduce((a, b) => a + b, 0)}px"><colgroup><col style="width:56px">${g.widths.map((w) => `<col style="width:${w}px">`).join("")}</colgroup>
           <thead><tr><th class="rn"></th>${colsHead}</tr></thead><tbody>`;
         if (first > 0) h += `<tr style="height:${first * XL_ROW}px"><td colspan="${g.ncols + 1}" style="border:0"></td></tr>`;
@@ -1636,14 +1638,126 @@
           let tds = "";
           for (let c = 0; c < g.ncols; c++) {
             const v = row[c] == null ? "" : String(row[c]);
-            tds += `<td class="${q && v && v.toLowerCase().includes(q) ? "hit" : ""}">${esc(v)}</td>`;
+            tds += `<td data-k="${k}" data-c="${c}" class="${q && v && v.toLowerCase().includes(q) ? "hit" : ""}">${esc(v)}</td>`;
           }
-          h += `<tr class="${ri === curRow ? "cur" : ""}"><td class="rn">${g.r0 + ri + 1}</td>${tds}</tr>`;
+          h += `<tr class="${ri === curRow ? "cur" : ""}"><td class="rn" data-k="${k}" data-rn="1">${g.r0 + ri + 1}</td>${tds}</tr>`;
         }
         if (last < total) h += `<tr style="height:${(total - last) * XL_ROW}px"><td colspan="${g.ncols + 1}" style="border:0"></td></tr>`;
         body.innerHTML = h + "</tbody></table>";
+        xlvPaintSel();
         const n = (xlv.matches[xlv.sheet] || []).length;
         $("xlvCount").textContent = q ? (n ? `${xlv.cur + 1} / ${n} in this tab` : "No match in this tab") : `${g.rows.length} rows`;
+      }
+      /* ----- click-and-drag selection in the viewer (cells, whole rows via the row number, whole columns via the letter) ----- */
+      const xlvRect = () => xlv.xs && { k1: Math.min(xlv.xs.ak, xlv.xs.ek), k2: Math.max(xlv.xs.ak, xlv.xs.ek), c1: Math.min(xlv.xs.ac, xlv.xs.ec), c2: Math.max(xlv.xs.ac, xlv.xs.ec) };
+      function xlvPaintSel() {
+        const body = $("xlvBody"); if (!body) return;
+        body.querySelectorAll(".rsel,.hl").forEach((x) => x.classList.remove("rsel", "rt", "rb", "rl", "rr", "hl"));
+        const rc = xlvRect(), info = $("xlvSel");
+        if (!rc) { if (info && !info.dataset.msg) info.textContent = ""; return; }
+        body.querySelectorAll("td[data-k]").forEach((td) => {
+          const k = +td.dataset.k; if (k < rc.k1 || k > rc.k2) return;
+          if (td.dataset.rn) { td.classList.add("hl"); return; }
+          const c = +td.dataset.c; if (c < rc.c1 || c > rc.c2) return;
+          td.classList.add("rsel");
+          if (k === rc.k1) td.classList.add("rt");
+          if (k === rc.k2) td.classList.add("rb");
+          if (c === rc.c1) td.classList.add("rl");
+          if (c === rc.c2) td.classList.add("rr");
+        });
+        body.querySelectorAll("th[data-col]").forEach((th) => { const c = +th.dataset.col; if (c >= rc.c1 && c <= rc.c2) th.classList.add("hl"); });
+        if (info && !info.dataset.msg) { const nr = rc.k2 - rc.k1 + 1, nc = rc.c2 - rc.c1 + 1; info.textContent = nr * nc > 1 ? `${nr} row${nr === 1 ? "" : "s"} × ${nc} column${nc === 1 ? "" : "s"} selected` : ""; }
+      }
+      function xlvSetSel(kind, a, h) {   // a = where the drag started, h = where the pointer is now
+        const g = xlvGrid(xlv.sheet), list = xlvList(), total = list ? list.length : g.rows.length, last = Math.max(0, g.ncols - 1);
+        if (kind === "row") xlv.xs = { ak: a.k, ac: 0, ek: h.k, ec: last };
+        else if (kind === "col") xlv.xs = { ak: 0, ac: a.c, ek: Math.max(0, total - 1), ec: h.c };
+        else xlv.xs = { ak: a.k, ac: a.c, ek: h.k, ec: h.c };
+        xlvPaintSel();
+      }
+      function xlvText() {
+        const rc = xlvRect(), g = xlvGrid(xlv.sheet), list = xlvList(), out = [];
+        for (let k = rc.k1; k <= rc.k2; k++) {
+          const row = g.rows[list ? list[k] : k] || [], line = [];
+          for (let c = rc.c1; c <= rc.c2; c++) line.push(String(row[c] == null ? "" : row[c]).replace(/[\t\r\n]+/g, " "));
+          out.push(line.join("\t"));
+        }
+        return out.join("\r\n");
+      }
+      function xlvMsg(text) {
+        const info = $("xlvSel"); info.textContent = text; info.dataset.msg = "1";
+        clearTimeout(xlvMsg.t); xlvMsg.t = setTimeout(() => { delete info.dataset.msg; xlvPaintSel(); }, 2200);
+      }
+      async function xlvCopy() {
+        const rc = xlvRect(); if (!rc) return;
+        const text = xlvText(), n = (rc.k2 - rc.k1 + 1) * (rc.c2 - rc.c1 + 1);
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+          else { const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (!ok) throw new Error("copy"); }
+          xlvMsg(`Copied ${n} cell${n === 1 ? "" : "s"}`);
+        } catch (e) { xlvMsg("Couldn't copy: allow clipboard access and try again"); }
+      }
+      function xlvMove(dk, dc, shift) {
+        const g = xlvGrid(xlv.sheet), list = xlvList(), total = list ? list.length : g.rows.length;
+        const cur = xlv.xs || { ak: 0, ac: 0, ek: 0, ec: 0 };
+        const nk = Math.max(0, Math.min(total - 1, cur.ek + dk)), nc = Math.max(0, Math.min(g.ncols - 1, cur.ec + dc));
+        xlv.xs = shift ? { ...cur, ek: nk, ec: nc } : { ak: nk, ac: nc, ek: nk, ec: nc };
+        const body = $("xlvBody"), top = nk * XL_ROW, H = body.clientHeight || 600;
+        if (top < body.scrollTop) body.scrollTop = top; else if (top > body.scrollTop + H - 3 * XL_ROW) body.scrollTop = top - H + 3 * XL_ROW;
+        xlvDraw();
+        const el = body.querySelector(`td[data-k="${nk}"][data-c="${nc}"]`); if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+      function xlvBindSelect() {
+        const body = $("xlvBody"); let drag = null, timer = null;
+        const posOf = (t) => {
+          if (!t) return null;
+          if (t.matches("th[data-col]")) return { c: +t.dataset.col };
+          if (t.dataset.rn) return { k: +t.dataset.k };
+          return { k: +t.dataset.k, c: +t.dataset.c };
+        };
+        const at = (x, y) => { const el = document.elementFromPoint(x, y); return posOf(el && el.closest ? el.closest("td[data-k],th[data-col]") : null); };
+        const update = (x, y) => {
+          const p = at(x, y); if (!p || !drag) return;
+          const cur = xlv.xs || {};
+          drag.h = { k: p.k != null ? p.k : (drag.h && drag.h.k != null ? drag.h.k : drag.a.k), c: p.c != null ? p.c : (drag.h && drag.h.c != null ? drag.h.c : drag.a.c) };
+          xlvSetSel(drag.kind, drag.a, drag.h);
+        };
+        body.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          const t = e.target.closest ? e.target.closest("td[data-k],th[data-col]") : null; if (!t) return;
+          const p = posOf(t), kind = t.matches("th[data-col]") ? "col" : t.dataset.rn ? "row" : "cell";
+          const a = kind === "col" ? { k: 0, c: p.c } : kind === "row" ? { k: p.k, c: 0 } : { k: p.k, c: p.c };
+          if (e.shiftKey && xlv.xs && kind === "cell") { e.preventDefault(); xlv.xs = { ...xlv.xs, ek: p.k, ec: p.c }; xlvPaintSel(); return; }
+          drag = { kind, a, h: { k: a.k, c: a.c }, x: e.clientX, y: e.clientY };
+          xlvSetSel(kind, a, drag.h);
+          clearInterval(timer);
+          timer = setInterval(() => {   // scroll while the pointer rests near an edge
+            if (!drag) return;
+            const b = body.getBoundingClientRect(); let dx = 0, dy = 0;
+            if (drag.y > b.bottom - 26) dy = 26; else if (drag.y < b.top + 34) dy = -26;
+            if (drag.x > b.right - 26) dx = 26; else if (drag.x < b.left + 70) dx = -26;
+            if (!dx && !dy) return;
+            body.scrollTop += dy; body.scrollLeft += dx;
+            update(Math.min(Math.max(drag.x, b.left + 72), b.right - 4), Math.min(Math.max(drag.y, b.top + 36), b.bottom - 4));
+          }, 40);
+        });
+        document.addEventListener("mousemove", (e) => {
+          if (!drag) return;
+          if (!(e.buttons & 1)) { clearInterval(timer); drag = null; return; }
+          drag.x = e.clientX; drag.y = e.clientY; update(e.clientX, e.clientY);
+        });
+        document.addEventListener("mouseup", () => { if (drag) { clearInterval(timer); drag = null; } });
+        document.addEventListener("keydown", (e) => {
+          if ($("xlv").classList.contains("hidden") || (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) return;
+          const mod = e.ctrlKey || e.metaKey;
+          if (mod && (e.key === "c" || e.key === "C")) { if (xlv.xs) { e.preventDefault(); xlvCopy(); } return; }
+          if (mod && (e.key === "a" || e.key === "A")) {
+            e.preventDefault(); const g = xlvGrid(xlv.sheet), list = xlvList(), total = list ? list.length : g.rows.length;
+            xlv.xs = { ak: 0, ac: 0, ek: Math.max(0, total - 1), ec: Math.max(0, g.ncols - 1) }; xlvPaintSel(); return;
+          }
+          const dir = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+          if (dir && !mod && !e.altKey) { e.preventDefault(); xlvMove(dir[0], dir[1], e.shiftKey); }
+        });
       }
       function xlvJump() {
         const m = xlv.matches[xlv.sheet] || [], body = $("xlvBody");
@@ -1656,7 +1770,7 @@
         const m = xlv.matches[xlv.sheet] || []; if (!m.length) return;
         xlv.cur = (xlv.cur + d + m.length) % m.length; xlvJump();
       }
-      function xlvSwitch(name) { xlv.sheet = name; xlv.cur = 0; xlvTabs(); xlvJump(); }
+      function xlvSwitch(name) { xlv.sheet = name; xlv.cur = 0; xlv.xs = null; xlvTabs(); xlvJump(); }
       function openExcelView() {
         try {   // rebuilt every time, so it always reflects the latest analysis work
           xlv.wb = buildUpdatedWorkbook(); xlv.grids = {}; xlv.matches = {};
@@ -1670,27 +1784,31 @@
           el.innerHTML = `<div class="xlv-top"><div><h3 id="xlvTitle"></h3><div class="sub">Updated workbook (read-only): your original sheets plus the analysed tabs. This is what Download Excel will give you.</div></div><span class="grow"></span>
             <input type="text" id="xlvQ" placeholder="Find a service part / any text…" autocomplete="off">
             <button class="btn ghost sm" id="xlvPrev" title="Previous match">▲</button><button class="btn ghost sm" id="xlvNext" title="Next match (Enter)">▼</button>
-            <span class="sub" id="xlvCount"></span>
+            <span class="sub" id="xlvCount"></span><span class="sub" id="xlvSel" style="color:#1769e0;font-weight:600"></span>
             <label><input type="checkbox" id="xlvOnly"> Show matching rows only</label>
             <button class="btn secondary sm" id="xlvClose">Close ✕</button></div>
             <div class="xlv-body" id="xlvBody"></div><div class="xlv-tabs" id="xlvTabs"></div>`;
           document.body.appendChild(el);
           let t = null;
-          $("xlvQ").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { xlv.q = e.target.value; xlv.cur = 0; xlvSearch(); xlvTabs(); xlvJump(); }, 250); };
+          $("xlvQ").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { xlv.q = e.target.value; xlv.cur = 0; xlv.xs = null; xlvSearch(); xlvTabs(); xlvJump(); }, 250); };
           $("xlvQ").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); xlvStep(e.shiftKey ? -1 : 1); } };
           $("xlvNext").onclick = () => xlvStep(1); $("xlvPrev").onclick = () => xlvStep(-1);
-          $("xlvOnly").onchange = (e) => { xlv.only = e.target.checked; xlv.cur = 0; xlvJump(); };
+          $("xlvOnly").onchange = (e) => { xlv.only = e.target.checked; xlv.cur = 0; xlv.xs = null; xlvJump(); };
           $("xlvClose").onclick = closeExcelView;
           $("xlvTabs").onclick = (e) => { const b = e.target.closest("[data-sheet]"); if (b) xlvSwitch(b.dataset.sheet); };
           $("xlvBody").onscroll = () => { cancelAnimationFrame(xlv.raf); xlv.raf = requestAnimationFrame(xlvDraw); };
-          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("xlv").classList.contains("hidden")) closeExcelView(); });
+          xlvBindSelect();
+          document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape" || $("xlv").classList.contains("hidden")) return;
+            if (xlv.xs) { xlv.xs = null; xlvPaintSel(); } else closeExcelView();
+          });
         }
         $("xlvTitle").textContent = state.wb.name.replace(/\.xlsx?$/i, "") + " (updated)";
         const pre = state.selected || "";   // the service part chosen in the summary table, if any
         if (pre && !xlv.q) { xlv.q = pre; }
         $("xlvQ").value = xlv.q; $("xlvOnly").checked = xlv.only;
         el.classList.remove("hidden"); document.body.style.overflow = "hidden";
-        xlv.cur = 0; xlvSearch(); xlvTabs(); xlvJump();
+        xlv.cur = 0; xlv.xs = null; xlvSearch(); xlvTabs(); xlvJump();
         if (xlv.q) { const first = xlv.names.find((n) => (xlv.matches[n] || []).length); if (first && !(xlv.matches[xlv.sheet] || []).length) xlvSwitch(first); }
       }
       function closeExcelView() { const el = $("xlv"); if (el) el.classList.add("hidden"); document.body.style.overflow = ""; }
