@@ -5,7 +5,7 @@ const idb = () =>
   new Promise((res, rej) => {
     const r = indexedDB.open("pdw", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("f");
-    r.onsuccess = () => res(r.result);
+    r.onsuccess = () => res(r.result); 
     r.onerror = () => rej(r.error);
   });
 async function idbSet(k, v) {
