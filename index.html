@@ -1139,7 +1139,7 @@
         if (ui.tab === "full") {
           h += c.styles.length ? `<div class="hint">Styles that are a full match in every ticked source (${c.on.length === 1 ? "1 source" : c.on.length + " sources"}).</div>
             <div class="sapbar"><button class="btn primary sm" id="srcInsBtn" data-act="srcInsert">Insert ${picked.length} selected into table</button>
-              <button class="btn ghost sm" data-act="srcCopy">Copy selected</button>
+
               <label><input type="checkbox" data-srcall ${picked.length === c.styles.length ? "checked" : ""}> Select all</label></div>
             <div class="table-wrap" style="max-height:300px"><table><thead><tr><th class="rn"></th><th>Style</th><th>Description</th></tr></thead><tbody>${c.styles.slice(0, LIMIT).map((f) =>
               `<tr style="cursor:auto"><td class="rn sapchk"><input type="checkbox" data-srci="${esc(f.style.toUpperCase())}" ${ui.off.has(f.style.toUpperCase()) ? "" : "checked"}></td><td>${esc(f.style)}</td><td>${esc(f.desc)}</td></tr>`).join("")}</tbody></table></div>
@@ -1182,6 +1182,12 @@
         let h = `<div class="tblock" data-key="${key}">
           <div class="toolbar"><div>${title ? `<b>${esc(title)}</b> ` : ""}<span class="count">${n} rows with data</span></div>
             <div class="btns"><button class="btn ghost sm" data-act="addRow">+ Row</button><button class="btn ghost sm" data-act="addCol">+ Column</button><button class="btn ghost sm" data-act="clear">Clear table</button></div></div>
+          ${key === "windchill" || key === "sap" ? `<div class="btns" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px">
+            <button class="btn primary sm" data-act="srcCopyFormatted">Copy Formatted Results</button>
+            <button class="btn ghost sm" data-act="srcCopyStyles">Copy Styles</button>
+            <button class="btn ghost sm" data-act="srcCopyComponents">Copy Components</button>
+            <button class="btn ghost sm" data-act="srcCopy">Copy Style + Description</button>
+          </div>` : ""}
           <div class="table-wrap"><table><thead><tr><th class="rn"></th>`;
         for (let c = 0; c < w; c++) h += `<th><div class="hcell"><span class="hdr" contenteditable="${CE}" data-r="0" data-c="${c}">${esc(rows[0][c])}</span><button class="x" data-act="delCol" data-c="${c}" title="Delete column">×</button></div></th>`;
         h += "</tr></thead><tbody>";
@@ -1308,6 +1314,42 @@
           const text = picks.map((x) => `${x.style}\t${x.desc}`.replace(/[\r\n]+/g, " ")).join("\r\n");
           (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(`${picks.length} styles copied (Style and Description, no header).`), () => toast("Couldn't copy automatically."));
         }
+          // Copy the current selected-source results in the same formats as the standalone Windchill matcher.
+          async function copyMatcherText(text, message) {
+            if (!text) { toast("There is nothing to copy."); return; }
+            try {
+              if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+              else {
+                const ta = document.createElement("textarea");
+                ta.value = text; ta.style.cssText = "position:fixed;opacity:0;left:-9999px";
+                document.body.appendChild(ta); ta.focus(); ta.select();
+                const ok = document.execCommand("copy"); ta.remove();
+                if (!ok) throw new Error("Copy failed");
+              }
+              toast(message);
+            } catch (err) { toast("Copy failed. Allow clipboard access or try another browser."); }
+          }
+          function copyMatcherResult(kind, s, mode) {
+            const { c, picks } = srcPicks(kind, s);
+            if (!c.on.length) { toast("Tick at least one source first."); return; }
+            const cleanCell = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+            let text = "", message = "";
+            if (mode === "styles") {
+              text = picks.map(x => cleanCell(x.style)).join("\r\n");
+              message = `${picks.length} selected styles copied.`;
+            } else if (mode === "components") {
+              text = c.comps.map(cleanCell).join("\r\n");
+              message = `${c.comps.length} required components copied.`;
+            } else {
+              // Three Excel columns: component | style | description, with one blank separator row.
+              const lines = c.comps.map(x => cleanCell(x) + "\t\t");
+              lines.push("");
+              picks.forEach(x => lines.push("\t" + cleanCell(x.style) + "\t" + cleanCell(x.desc)));
+              text = lines.join("\r\n");
+              message = `Formatted results copied: ${c.comps.length} components and ${picks.length} styles.`;
+            }
+            copyMatcherText(text, message);
+          }
         const hasFiles = (e) => e.dataTransfer && Array.prototype.includes.call(e.dataTransfer.types || [], "Files");
         const azTarget = (e) => e.target.closest && e.target.closest(".dropzone");
         pane.ondragover = (e) => { if (!hasFiles(e)) return; e.preventDefault(); const t = azTarget(e); pane.querySelectorAll(".dropzone").forEach((x) => x.classList.toggle("drag", x === t)); };
@@ -1348,6 +1390,9 @@
           if (act === "srcTab") { srcState(srcKind(), s).tab = b.dataset.tab; srcRefresh(s); return; }
           if (act === "srcInsert") { insertSources(srcKind(), s); return; }
           if (act === "srcCopy") { copySources(srcKind(), s); return; }
+            if (act === "srcCopyFormatted") { copyMatcherResult(srcKind(), s, "formatted"); return; }
+            if (act === "srcCopyStyles") { copyMatcherResult(srcKind(), s, "styles"); return; }
+            if (act === "srcCopyComponents") { copyMatcherResult(srcKind(), s, "components"); return; }
           if (isCell(document.activeElement)) saveCell(document.activeElement);   // keep what was just typed before the table changes
           const key = b.closest(".tblock").dataset.key, rows = getRows(s, key), w = rect(rows);
           const ae = document.activeElement, aeBlk = isCell(ae) && ae.closest(".tblock");
