@@ -1,6 +1,6 @@
 /* ---------- Sources (one per batch of components) for the Windchill and SAP matchers ---------- */
 const srcUi = {}; // active tab and unticked styles per service part (kept in memory only)
-const srcKey = (kind) => (kind === "wc" ? "wcSources" : "sapSources");
+const srcKey = (kind) => (kind === "wc" ? "wcSources" : "sapSources"); 
 const srcKind = () => (state.tab === "windchill" ? "wc" : "sap");
 const srcState = (kind, s) =>
   srcUi[kind + ":" + s.id] ||
