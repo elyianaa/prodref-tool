@@ -1,5 +1,5 @@
 /* ---------- Step 1: Landing ---------- */
-function renderLanding() {
+function renderLanding() { 
   app().innerHTML = `
           <div class="landing-wrap">
           <section class="panel landing upload-card" id="uploadCard">
