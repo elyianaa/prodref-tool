@@ -1,6 +1,6 @@
 function render() {
   if (!state.wb) state.view = "landing";
-  if (state.view === "landing") renderLanding();
+  if (state.view === "landing") renderLanding(); 
   else if (state.view === "summary") renderSummary();
   else renderAnalysis();
 }
