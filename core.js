@@ -5,7 +5,7 @@ const idb = () =>
   new Promise((res, rej) => {
     const r = indexedDB.open("pdw", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("f");
-    r.onsuccess = () => res(r.result); 
+    r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 async function idbSet(k, v) {
@@ -334,6 +334,56 @@ function persist() {
     localStorage.setItem("pdw-state-v4", JSON.stringify(ui));
   } catch (e) {}
   queueSave();
+}
+// Separate global dictionaries per source, shared across workbooks in this browser.
+// The old v1 combined dictionary is deliberately not imported: its entries have no source label.
+const COMPONENT_LIBRARY_KEY = "pdw-component-descriptions-by-source-v2";
+let componentDescriptions = (() => {
+  try {
+    const value = JSON.parse(
+      localStorage.getItem(COMPONENT_LIBRARY_KEY) || "{}",
+    );
+    return {
+      windchill:
+        value?.windchill && typeof value.windchill === "object"
+          ? value.windchill
+          : {},
+      sap: value?.sap && typeof value.sap === "object" ? value.sap : {},
+    };
+  } catch (e) {
+    return { windchill: {}, sap: {} };
+  }
+})();
+const componentKey = (v) =>
+  String(v ?? "")
+    .trim()
+    .toUpperCase();
+function componentSource(source) {
+  return source === "wc" || source === "windchill"
+    ? "windchill"
+    : source === "sap"
+      ? "sap"
+      : null;
+}
+function componentDescription(source, number) {
+  const group = componentSource(source);
+  return group ? componentDescriptions[group][componentKey(number)] || "" : "";
+}
+function rememberComponent(source, number, description) {
+  const group = componentSource(source),
+    key = componentKey(number),
+    value = String(description ?? "").trim();
+  if (!group || !key || !value || componentDescriptions[group][key] === value)
+    return;
+  componentDescriptions[group][key] = value;
+  try {
+    localStorage.setItem(
+      COMPONENT_LIBRARY_KEY,
+      JSON.stringify(componentDescriptions),
+    );
+  } catch (e) {
+    console.warn("Component library could not be saved", e);
+  }
 }
 const $ = (id) => document.getElementById(id);
 const app = () => $("app");
