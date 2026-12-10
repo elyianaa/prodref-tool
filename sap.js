@@ -6,7 +6,7 @@ const sNorm = (v) =>
     .trim();
 const sKey = (v) => sNorm(v).toLocaleUpperCase();
 function parseSapReport(html) {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  const doc = new DOMParser().parseFromString(html, "text/html"); 
   // SAP "list" exports: every report line is one <tr>/<pre> line with | separators
   const trLines = Array.from(doc.querySelectorAll("tr")).map(
     (tr) => tr.textContent,
