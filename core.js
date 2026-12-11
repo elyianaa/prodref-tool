@@ -335,22 +335,12 @@ function persist() {
   } catch (e) {}
   queueSave();
 }
-// Separate global dictionaries per source, shared across workbooks in this browser.
-// The old v1 combined dictionary is deliberately not imported: its entries have no source label.
 const COMPONENT_LIBRARY_KEY = "pdw-component-descriptions-by-source-v2";
 let componentDescriptions = (() => {
   try {
-    const value = JSON.parse(
-      localStorage.getItem(COMPONENT_LIBRARY_KEY) || "{}",
-    );
-    return {
-      windchill:
-        value?.windchill && typeof value.windchill === "object"
-          ? value.windchill
-          : {},
-      sap: value?.sap && typeof value.sap === "object" ? value.sap : {},
-    };
-  } catch (e) {
+    const d = JSON.parse(localStorage.getItem(COMPONENT_LIBRARY_KEY) || "{}");
+    return { windchill: d.windchill || {}, sap: d.sap || {} };
+  } catch {
     return { windchill: {}, sap: {} };
   }
 })();
@@ -358,31 +348,25 @@ const componentKey = (v) =>
   String(v ?? "")
     .trim()
     .toUpperCase();
-function componentSource(source) {
-  return source === "wc" || source === "windchill"
-    ? "windchill"
-    : source === "sap"
-      ? "sap"
-      : null;
+const componentSource = (v) =>
+  v === "wc" || v === "windchill" ? "windchill" : v === "sap" ? "sap" : null;
+function componentDescription(source, id) {
+  const k = componentSource(source);
+  return k ? componentDescriptions[k][componentKey(id)] || "" : "";
 }
-function componentDescription(source, number) {
-  const group = componentSource(source);
-  return group ? componentDescriptions[group][componentKey(number)] || "" : "";
-}
-function rememberComponent(source, number, description) {
-  const group = componentSource(source),
-    key = componentKey(number),
-    value = String(description ?? "").trim();
-  if (!group || !key || !value || componentDescriptions[group][key] === value)
-    return;
-  componentDescriptions[group][key] = value;
+function rememberComponent(source, id, desc) {
+  const k = componentSource(source),
+    n = componentKey(id),
+    v = String(desc ?? "").trim();
+  if (!k || !n || !v || componentDescriptions[k][n] === v) return;
+  componentDescriptions[k][n] = v;
   try {
     localStorage.setItem(
       COMPONENT_LIBRARY_KEY,
       JSON.stringify(componentDescriptions),
     );
   } catch (e) {
-    console.warn("Component library could not be saved", e);
+    console.warn(e);
   }
 }
 const $ = (id) => document.getElementById(id);
