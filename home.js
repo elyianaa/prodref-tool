@@ -1,5 +1,5 @@
 /* ---------- Step 1: Landing ---------- */
-function renderLanding() { 
+function renderLanding() {
   app().innerHTML = `
           <div class="landing-wrap">
           <section class="panel landing upload-card" id="uploadCard">
@@ -193,6 +193,157 @@ async function backfillServiceStatus() {
     await flushSave();
   } catch (e) {}
 }
+// Flexible analysis-sheet import: scan all rows for section headings and column headers.
+const importNorm = (v) =>
+  String(v ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+const headerNames = {
+  results: [
+    ["relatedstyle", "style", "styles", "stylenumber", "usedin"],
+    ["options", "option"],
+  ],
+  prodref: [
+    ["stylenumber", "style", "styles", "relatedstyle"],
+    ["loe"],
+    ["lmad"],
+  ],
+  windchill: [
+    ["servicepart", "material", "partnumber"],
+    ["servicepartcomponent", "component", "components", "inputpart"],
+    ["styles", "style", "stylenumber", "usedin"],
+    ["description", "desc", "componentdescription"],
+  ],
+  sap: [
+    ["material", "servicepart", "partnumber"],
+    ["component", "components", "servicepartcomponent", "inputpart"],
+    ["style", "styles", "stylenumber", "usedin"],
+    ["description", "desc", "componentdescription"],
+  ],
+};
+const sectionNames = {
+  results: ["results", "result"],
+  prodref: [
+    "productreferencerelatedstyles",
+    "prodrefrelatedstyles",
+    "productrefstyles",
+    "relatedstyles",
+  ],
+  windchill: ["windchillwhereused", "windchill"],
+  sap: ["sapwhereused", "sap"],
+};
+function readAnalysisSheet(grid) {
+  const tables = {},
+    issues = [],
+    counts = {};
+  let current = null;
+  for (let r = 0; r < grid.length; r++) {
+    const row = grid[r].map((v) => String(v ?? "").trim()),
+      n = row.map(importNorm),
+      filled = n.filter(Boolean);
+    if (!filled.length) continue;
+    const title = filled.find((v) =>
+      Object.values(sectionNames).some((a) => a.includes(v)),
+    );
+    if (title) {
+      current = Object.keys(sectionNames).find((k) =>
+        sectionNames[k].includes(title),
+      );
+      continue;
+    }
+    const candidates = [];
+    for (const key of Object.keys(headerNames)) {
+      const groups = headerNames[key];
+      const used = new Set(),
+        mapping = groups.map((g) => {
+          const col = n.findIndex((v, i) => !used.has(i) && g.includes(v));
+          if (col >= 0) used.add(col);
+          return col;
+        });
+      const hits = mapping.filter((i) => i >= 0).length;
+      const required = key === "results" ? 1 : key === "prodref" ? 2 : 3;
+      if (hits >= required && (key === "results" || mapping[1] >= 0))
+        candidates.push({ key, mapping, hits });
+    }
+    if (!candidates.length) continue;
+    candidates.sort(
+      (a, b) =>
+        (b.key === current ? 2 : 0) +
+        b.hits -
+        ((a.key === current ? 2 : 0) + a.hits),
+    );
+    const best = candidates[0],
+      next = candidates[1];
+    if (
+      next &&
+      best.hits === next.hits &&
+      best.key !== current &&
+      next.key !== current
+    ) {
+      issues.push(
+        `Row ${r + 1}: ambiguous headers (${best.key}/${next.key}); skipped.`,
+      );
+      current = null;
+      continue;
+    }
+    const key =
+      current && candidates.some((c) => c.key === current) ? current : best.key;
+    const match = candidates.find((c) => c.key === key);
+    if (!match) continue;
+    const columns = match.mapping;
+    let data = [];
+    for (let i = r + 1; i < grid.length; i++) {
+      const line = grid[i].map((v) => String(v ?? "").trim()),
+        nn = line.map(importNorm);
+      if (
+        nn.some((v) => Object.values(sectionNames).some((a) => a.includes(v)))
+      )
+        break;
+      if (!line.some(Boolean)) {
+        if (data.length) break;
+        continue;
+      }
+      if (
+        nn.some((v) =>
+          [
+            "servicepartcomponent",
+            "stylenumber",
+            "relatedstyle",
+            "material",
+          ].includes(v),
+        )
+      )
+        break;
+      const cells = columns.map((c) => (c >= 0 ? line[c] || "" : ""));
+      if (!cells.some(Boolean)) continue;
+      data.push(cells);
+    }
+    if (data.length) {
+      if (!tables[key])
+        tables[key] = [
+          [
+            ...(key === "prodref"
+              ? ["Style Number", "LOE", "LMAD"]
+              : HEADERS[key]),
+          ],
+        ];
+      const seen = new Set(
+        tables[key].slice(1).map((row) => JSON.stringify(row)),
+      );
+      data.forEach((line) => {
+        const sig = JSON.stringify(line);
+        if (!seen.has(sig)) {
+          tables[key].push(line);
+          seen.add(sig);
+        }
+      });
+      counts[key] = (counts[key] || 0) + data.length;
+    }
+    r += Math.max(0, data.length);
+    current = null;
+  }
+  return { tables, issues, counts };
+}
 async function importWorkbook(wb, name, buf) {
   const spName = wb.SheetNames.find(isServicePartsName);
   if (!spName)
@@ -227,8 +378,30 @@ async function importWorkbook(wb, name, buf) {
       data: wb.SheetNames.includes(id) ? defaultData() : null,
       prodrefPulled: false,
       prodrefMissing: [],
+      importReview: [],
+      importCounts: {},
     });
   });
+  // Match each analysis sheet by exact service-part ID; never guess the owning part.
+  for (const p of parts) {
+    const sheet = wb.SheetNames.find(
+      (n) => n.trim().toUpperCase() === p.id.toUpperCase(),
+    );
+    if (!sheet) continue;
+    const found = readAnalysisSheet(sheetGrid(wb.Sheets[sheet]));
+    p.data = p.data || defaultData();
+    for (const [key, table] of Object.entries(found.tables)) {
+      if (key === "prodref") p.data.prodref = table;
+      else
+        p.data[key] = [
+          table[0],
+          ...table.slice(1),
+          ...blankRows(table[0].length),
+        ];
+    }
+    p.importReview = found.issues;
+    p.importCounts = found.counts;
+  }
   applyServiceStatus(parts, serviceStatusMap(wb));
   const dup = (await idbMetas()).find((m) => m.name === name);
   if (
