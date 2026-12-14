@@ -177,10 +177,6 @@ function renderPane() {
         return "";
       }
     }; // a problem in the helper box must never hide the table
-    if (state.tab === "results") {
-      renderResultsTable(s, pane);
-      return;
-    }
     pane.innerHTML =
       (state.tab === "windchill"
         ? safe(() => wcBlock(s))
@@ -189,7 +185,25 @@ function renderPane() {
           : "") + tableBlock(state.tab, label, s.data[state.tab]);
     return;
   }
-  renderProdRefTable(s, pane);
+  const pages = parsePages(s.prodRefPage);
+  let h = `<div class="toolbar"><div><b>Product Reference Related Styles</b> <span class="count">${pages.length ? "Prod Ref Page: " + pages.join(", ") : ""}</span></div>
+          <button class="btn ghost sm" data-act="repull">↻ Re-pull from workbook</button></div>`;
+  if (!state.wb.hasProdRef)
+    h +=
+      '<div class="warn">The "Prod Ref Related Styles" tab was not found in the workbook.</div>';
+  else if (!pages.length)
+    h +=
+      '<div class="warn">This part has no Prod Ref Page in Service Parts, so nothing was pulled.</div>';
+  if (s.prodrefMissing && s.prodrefMissing.length)
+    h += `<div class="warn">Page ${s.prodrefMissing.join(", ")} not found in the Prod Ref Related Styles tab.</div>`;
+  s.data.prodref.forEach((sec, i) => {
+    h += tableBlock(
+      "prodref:" + i,
+      `Page ${sec.page}${sec.title ? " - " + sec.title : ""}`,
+      sec.rows,
+    );
+  });
+  pane.innerHTML = h;
 }
 ["dragover", "drop"].forEach((t) =>
   window.addEventListener(t, (e) => {
@@ -562,23 +576,28 @@ function bindPane() {
     }
   }
   function copyMatcherResult(kind, s, mode) {
-    const { c, picks } = srcPicks(kind, s);
-    if (!c.on.length) {
-      toast("Select a source first.");
-      return;
-    }
+    // Copy the saved Where Used grid, not the matcher preview.
+    // This preserves descriptions entered or imported into the actual table.
+    const key = kind === "wc" ? "windchill" : "sap";
+    const grid = s.data[key] || [];
+    const headers = grid[0] || HEADERS[key];
+    const normalize = (v) => String(v ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const column = (aliases, fallback) => {
+      const idx = headers.findIndex(h => aliases.includes(normalize(h)));
+      return idx < 0 ? fallback : idx;
+    };
+    const componentCol = column(["servicepartcomponent", "component", "components", "inputpart"], 1);
+    const styleCol = column(["styles", "style", "stylenumber"], 2);
+    const descCol = column(["description", "descriptions", "desc", "componentdescription"], 3);
     const clean = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ");
-    const text =
-      mode === "styles"
-        ? picks.map((x) => clean(x.style)).join("\r\n")
-        : mode === "components"
-          ? c.comps.map(clean).join("\r\n")
-          : [
-              ...c.comps.map((x) => clean(x) + "\t\t"),
-              "",
-              ...picks.map((x) => "\t" + clean(x.style) + "\t" + clean(x.desc)),
-            ].join("\r\n");
-    copyMatcherText(text, "Results copied.");
+    const rows = grid.slice(1).map(r => [clean(r[componentCol]), clean(r[styleCol]), clean(r[descCol])])
+      .filter(r => r.some(v => v.trim()));
+    const text = mode === "components"
+      ? [...new Set(rows.map(r => r[0]).filter(Boolean))].join("\r\n")
+      : mode === "styles"
+        ? [...new Set(rows.map(r => r[1]).filter(Boolean))].join("\r\n")
+        : rows.map(r => r.join("\t")).join("\r\n");
+    copyMatcherText(text, "Table results copied.");
   }
   const hasFiles = (e) =>
     e.dataTransfer &&
@@ -658,11 +677,6 @@ function bindPane() {
     if (!b) return;
     const s = part(state.active),
       act = b.dataset.act;
-    if (act === "prodrefCopyFormatted") {
-      if (isCell(document.activeElement)) saveCell(document.activeElement);
-      copyProdRefFormatted(s);
-      return;
-    }
     if (act === "repull") {
       const undo = snapshot();
       pullProdRef(s);
