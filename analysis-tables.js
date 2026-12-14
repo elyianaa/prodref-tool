@@ -164,25 +164,17 @@ function tableBlock(key, title, rows) {
   return h + "</tbody></table></div></div>";
 }
 function formatProdRefPages(s) {
-  const sections = Array.isArray(s.data?.prodref) ? s.data.prodref : [];
-  const byPage = new Map(sections.map(sec => [Number(sec.page), sec]));
-  const pages = [...new Set([...parsePages(s.prodRefPage), ...sections.map(sec => Number(sec.page))])]
-    .filter(Number.isFinite).sort((a,b) => a-b);
-  const clean = v => String(v ?? "").replace(/[\t\r\n]+/g," ").trim();
-  const output = [];
-  pages.forEach((number,index) => {
-    const sec = byPage.get(number);
-    if(index) output.push("");
-    output.push([`Page ${number}`, clean(sec?.title), ""].join("\t"));
-    const rows = Array.isArray(sec?.rows) ? sec.rows : [];
-    const body = rows.slice(1).filter(row => Array.isArray(row) && row.some(v => clean(v)));
-    if (!body.length) { output.push("None"); return; }
-    const width = Math.max(3,...rows.map(row => Array.isArray(row) ? row.length : 0));
-    const header = rows[0] || ["Style Number","LOE","LMAD"];
-    output.push(Array.from({length:width},(_,i) => clean(header[i] || ["Style Number","LOE","LMAD"][i])).join("\t"));
-    body.forEach(row => output.push(Array.from({length:width},(_,i) => clean(row[i])).join("\t")));
-  });
-  return output.join("\r\n");
+ const sections=Array.isArray(s.data?.prodref)?s.data.prodref:[];
+ const map=new Map(sections.map(x=>[Number(x.page),x]));
+ const pages=[...new Set([...parsePages(s.prodRefPage),...sections.map(x=>Number(x.page))])].filter(Number.isFinite).sort((a,b)=>a-b);
+ const clean=v=>String(v??'').replace(/[\t\r\n]+/g,' ').trim();
+ const out=[];
+ pages.forEach((n,i)=>{const sec=map.get(n);if(i)out.push('');out.push([`Page ${n}`,clean(sec?.title),''].join('\t'));
+ const rows=sec?.rows||[],body=rows.slice(1).filter(r=>r.some(v=>clean(v)));
+ if(!body.length){out.push('None');return;}
+ out.push((rows[0]||['Style Number','LOE','LMAD']).map(clean).join('\t'));
+ body.forEach(r=>out.push(r.map(clean).join('\t')));
+ });return out.join('\r\n');
 }
 function renderPane() {
   xr = null;
@@ -209,7 +201,7 @@ function renderPane() {
   const pages = parsePages(s.prodRefPage);
   let h = `<div class="toolbar"><div><b>Product Reference Related Styles</b> <span class="count">${pages.length ? "Prod Ref Page: " + pages.join(", ") : ""}</span></div>
           <button class="btn ghost sm" data-act="repull">↻ Re-pull from workbook</button></div>`;
-  h += `<div class="btns" style="margin:10px 0 14px"><button type="button" class="btn primary sm" data-act="prodrefCopyFormatted">Copy Formatted Results</button></div>`;
+  h += `<div class="btns" style="margin:10px 0 14px"><button class="btn primary sm" data-act="prodrefCopyFormatted">Copy Formatted Results</button></div>`;
   if (!state.wb.hasProdRef)
     h +=
       '<div class="warn">The "Prod Ref Related Styles" tab was not found in the workbook.</div>';
@@ -599,28 +591,21 @@ function bindPane() {
   }
   function copyMatcherResult(kind, s, mode) {
     const { c, picks } = srcPicks(kind, s);
-    if (!c.on.length) { toast("Select a source first."); return; }
-    const clean = v => String(v ?? "").replace(/[\t\r\n]+/g, " ").trim();
-    const source = kind === "wc" ? "windchill" : "sap";
-    const rows = s.data[source] || [];
-    const descriptions = new Map();
-    // Prefer descriptions manually entered in the current table.
-    rows.slice(1).forEach(row => {
-      const comp = clean(row[1]), style = clean(row[2]), desc = clean(row[3]);
-      if (comp && !style && desc) descriptions.set(componentKey(comp), desc);
-    });
-    let text;
-    if (mode === "styles") text = picks.map(x => clean(x.style)).join("\r\n");
-    else if (mode === "components") text = c.comps.map(clean).join("\r\n");
-    else {
-      // Three Excel columns: Components | Styles | Descriptions.
-      // Component descriptions occupy the third column; no separating empty row.
-      const componentLines = c.comps.map(comp => [
-        clean(comp), "", clean(descriptions.get(componentKey(comp)) || componentDescription(source, comp))
-      ].join("\t"));
-      const styleLines = picks.map(x => ["", clean(x.style), clean(x.desc)].join("\t"));
-      text = [...componentLines, ...styleLines].join("\r\n");
+    if (!c.on.length) {
+      toast("Select a source first.");
+      return;
     }
+    const clean = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+    const text =
+      mode === "styles"
+        ? picks.map((x) => clean(x.style)).join("\r\n")
+        : mode === "components"
+          ? c.comps.map(clean).join("\r\n")
+          : [
+              ...c.comps.map((x) => clean(x) + "\t\t"),
+              "",
+              ...picks.map((x) => "\t" + clean(x.style) + "\t" + clean(x.desc)),
+            ].join("\r\n");
     copyMatcherText(text, "Results copied.");
   }
   const hasFiles = (e) =>
@@ -701,13 +686,7 @@ function bindPane() {
     if (!b) return;
     const s = part(state.active),
       act = b.dataset.act;
-    if (act === "prodrefCopyFormatted") {
-      if (isCell(document.activeElement)) saveCell(document.activeElement);
-      const text = formatProdRefPages(s);
-      if (!text) { toast("No Product Reference pages to copy."); return; }
-      copyMatcherText(text, "Product Reference pages copied.");
-      return;
-    }
+    if(act === "prodrefCopyFormatted") { const text=formatProdRefPages(s); if(text)copyMatcherText(text,"Product Reference pages copied.");else toast("No pages to copy.");return; }
     if (act === "repull") {
       const undo = snapshot();
       pullProdRef(s);
