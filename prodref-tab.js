@@ -1,8 +1,8 @@
-// Product Reference Related Styles tab only.
-function renderProdRefTable(s, pane) {
+/* Product Reference Related Styles: rendering and actions only. */
+function renderProdRef(s) {
   const pages = parsePages(s.prodRefPage);
   let h = `<div class="toolbar"><div><b>Product Reference Related Styles</b> <span class="count">${pages.length ? "Prod Ref Page: " + pages.join(", ") : ""}</span></div>
-          <button class="btn ghost sm" data-act="repull">↻ Re-pull from workbook</button></div>`;
+          <div style="display:flex;gap:6px;align-items:center"><button class="btn primary sm" data-act="copyProdRefFormatted">Copy Formatted Results</button><button class="btn ghost sm" data-act="repull">↻ Re-pull from workbook</button></div></div>`;
   if (!state.wb.hasProdRef)
     h +=
       '<div class="warn">The "Prod Ref Related Styles" tab was not found in the workbook.</div>';
@@ -18,67 +18,62 @@ function renderProdRefTable(s, pane) {
       sec.rows,
     );
   });
-  h =
-    `<div class="btns" style="margin:10px 0 14px"><button class="btn primary sm" type="button" data-act="prodrefCopyFormatted">Copy Formatted Results</button></div>` +
-    h;
-  pane.innerHTML = h;
+  return h;
 }
-function formattedProdRefText(s) {
-  const sections = Array.isArray(s.data?.prodref) ? s.data.prodref : [];
-  const map = new Map(sections.map((sec) => [Number(sec.page), sec]));
-  const pages = [
-    ...new Set([
-      ...parsePages(s.prodRefPage),
-      ...sections.map((sec) => Number(sec.page)),
-    ]),
-  ]
-    .filter(Number.isFinite)
-    .sort((a, b) => a - b);
-  const clean = (v) =>
-    String(v ?? "")
-      .replace(/[\t\r\n]+/g, " ")
-      .trim();
-  const output = [];
-  pages.forEach((number, index) => {
-    const sec = map.get(number);
-    if (index) output.push("");
-    output.push([`Page ${number}`, clean(sec?.title), ""].join("\t"));
-    const rows = Array.isArray(sec?.rows) ? sec.rows : [];
-    const body = rows
-      .slice(1)
-      .filter((row) => Array.isArray(row) && row.some(clean));
-    if (!body.length) {
-      output.push("None");
+function handleProdRefAction(act, s) {
+  if (act === "copyProdRefFormatted") {
+    const sections = s.data.prodref || [];
+    const clean = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+    const blocks = sections.map((sec) => {
+      const grid = sec.rows || [];
+      const header = grid[0] || ["Style Number", "LOE", "LMAD"];
+      const body = grid
+        .slice(1)
+        .filter((row) => row.some((v) => String(v ?? "").trim()));
+      const title = `Page ${sec.page}${sec.title ? " - " + sec.title : ""}`;
+      return [
+        title,
+        ...(body.length
+          ? [
+              header.map(clean).join("\t"),
+              ...body.map((row) => row.map(clean).join("\t")),
+            ]
+          : ["None"]),
+      ].join("\r\n");
+    });
+    const text = blocks.join("\r\n\r\n");
+    if (!text) {
+      toast("No Product Reference pages to copy.");
       return;
     }
-    const header = rows[0] || ["Style Number", "LOE", "LMAD"];
-    output.push(header.map(clean).join("\t"));
-    body.forEach((row) => output.push(row.map(clean).join("\t")));
-  });
-  return output.join("\r\n");
-}
-async function copyProdRefFormatted(s) {
-  const text = formattedProdRefText(s);
-  if (!text) {
-    toast("No Product Reference pages to copy.");
-    return;
-  }
-  try {
-    if (navigator.clipboard && window.isSecureContext)
-      await navigator.clipboard.writeText(text);
-    else {
+    const fallback = () => {
       const el = document.createElement("textarea");
       el.value = text;
       el.style.cssText = "position:fixed;left:-9999px";
-      document.body.appendChild(el);
-      el.focus();
+      document.body.append(el);
       el.select();
       const ok = document.execCommand("copy");
       el.remove();
-      if (!ok) throw new Error("Clipboard copy failed");
-    }
-    toast("Product Reference pages copied.");
-  } catch (e) {
-    toast("Copy failed. Please allow clipboard access.");
+      if (!ok) throw Error("Clipboard failed");
+    };
+    Promise.resolve()
+      .then(async () => {
+        if (navigator.clipboard && window.isSecureContext)
+          await navigator.clipboard.writeText(text);
+        else fallback();
+        toast("Product Reference formatted results copied.");
+      })
+      .catch(() => toast("Unable to copy. Please allow clipboard access."));
+    return;
+  }
+  if (act === "repull") {
+    const undo = snapshot();
+    pullProdRef(s);
+    markData(s);
+    sel = null;
+    persist();
+    renderPane();
+    toast("Prod Ref pages re-pulled from the workbook.", undo);
+    return;
   }
 }
