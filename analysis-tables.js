@@ -558,23 +558,27 @@ function bindPane() {
     }
   }
   function copyMatcherResult(kind, s, mode) {
-    const { c, picks } = srcPicks(kind, s);
-    if (!c.on.length) {
-      toast("Select a source first.");
-      return;
-    }
-    const clean = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ");
-    const text =
-      mode === "styles"
-        ? picks.map((x) => clean(x.style)).join("\r\n")
-        : mode === "components"
-          ? c.comps.map(clean).join("\r\n")
-          : [
-              ...c.comps.map((x) => clean(x) + "\t\t"),
-              "",
-              ...picks.map((x) => "\t" + clean(x.style) + "\t" + clean(x.desc)),
-            ].join("\r\n");
-    copyMatcherText(text, "Results copied.");
+    // Use the actual saved Where Used rows so component descriptions are not lost.
+    const key = kind === "wc" ? "windchill" : "sap";
+    const grid = s.data[key] || [];
+    const headers = grid[0] || HEADERS[key];
+    const normHeader = v => String(v ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const col = (names, fallback) => {
+      const i = headers.findIndex(h => names.includes(normHeader(h)));
+      return i < 0 ? fallback : i;
+    };
+    const cc = col(["servicepartcomponent", "component", "components", "inputpart"], 1);
+    const sc = col(["styles", "style", "stylenumber", "usedin"], 2);
+    const dc = col(["description", "descriptions", "desc", "componentdescription"], 3);
+    const clean = v => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+    const data = grid.slice(1).map(r => [clean(r[cc]), clean(r[sc]), clean(r[dc])])
+      .filter(r => r.some(v => v.trim()));
+    const text = mode === "components"
+      ? [...new Set(data.map(r => r[0]).filter(Boolean))].join("\r\n")
+      : mode === "styles"
+        ? [...new Set(data.map(r => r[1]).filter(Boolean))].join("\r\n")
+        : data.map(r => r.join("\t")).join("\r\n");
+    copyMatcherText(text, "Table results copied.");
   }
   const hasFiles = (e) =>
     e.dataTransfer &&
