@@ -163,19 +163,6 @@ function tableBlock(key, title, rows) {
   }
   return h + "</tbody></table></div></div>";
 }
-function formatProdRefPages(s) {
- const sections=Array.isArray(s.data?.prodref)?s.data.prodref:[];
- const map=new Map(sections.map(x=>[Number(x.page),x]));
- const pages=[...new Set([...parsePages(s.prodRefPage),...sections.map(x=>Number(x.page))])].filter(Number.isFinite).sort((a,b)=>a-b);
- const clean=v=>String(v??'').replace(/[\t\r\n]+/g,' ').trim();
- const out=[];
- pages.forEach((n,i)=>{const sec=map.get(n);if(i)out.push('');out.push([`Page ${n}`,clean(sec?.title),''].join('\t'));
- const rows=sec?.rows||[],body=rows.slice(1).filter(r=>r.some(v=>clean(v)));
- if(!body.length){out.push('None');return;}
- out.push((rows[0]||['Style Number','LOE','LMAD']).map(clean).join('\t'));
- body.forEach(r=>out.push(r.map(clean).join('\t')));
- });return out.join('\r\n');
-}
 function renderPane() {
   xr = null;
   const s = part(state.active),
@@ -190,6 +177,10 @@ function renderPane() {
         return "";
       }
     }; // a problem in the helper box must never hide the table
+    if (state.tab === "results") {
+      renderResultsTable(s, pane);
+      return;
+    }
     pane.innerHTML =
       (state.tab === "windchill"
         ? safe(() => wcBlock(s))
@@ -198,26 +189,7 @@ function renderPane() {
           : "") + tableBlock(state.tab, label, s.data[state.tab]);
     return;
   }
-  const pages = parsePages(s.prodRefPage);
-  let h = `<div class="toolbar"><div><b>Product Reference Related Styles</b> <span class="count">${pages.length ? "Prod Ref Page: " + pages.join(", ") : ""}</span></div>
-          <button class="btn ghost sm" data-act="repull">↻ Re-pull from workbook</button></div>`;
-  h += `<div class="btns" style="margin:10px 0 14px"><button class="btn primary sm" data-act="prodrefCopyFormatted">Copy Formatted Results</button></div>`;
-  if (!state.wb.hasProdRef)
-    h +=
-      '<div class="warn">The "Prod Ref Related Styles" tab was not found in the workbook.</div>';
-  else if (!pages.length)
-    h +=
-      '<div class="warn">This part has no Prod Ref Page in Service Parts, so nothing was pulled.</div>';
-  if (s.prodrefMissing && s.prodrefMissing.length)
-    h += `<div class="warn">Page ${s.prodrefMissing.join(", ")} not found in the Prod Ref Related Styles tab.</div>`;
-  s.data.prodref.forEach((sec, i) => {
-    h += tableBlock(
-      "prodref:" + i,
-      `Page ${sec.page}${sec.title ? " - " + sec.title : ""}`,
-      sec.rows,
-    );
-  });
-  pane.innerHTML = h;
+  renderProdRefTable(s, pane);
 }
 ["dragover", "drop"].forEach((t) =>
   window.addEventListener(t, (e) => {
@@ -686,7 +658,11 @@ function bindPane() {
     if (!b) return;
     const s = part(state.active),
       act = b.dataset.act;
-    if(act === "prodrefCopyFormatted") { const text=formatProdRefPages(s); if(text)copyMatcherText(text,"Product Reference pages copied.");else toast("No pages to copy.");return; }
+    if (act === "prodrefCopyFormatted") {
+      if (isCell(document.activeElement)) saveCell(document.activeElement);
+      copyProdRefFormatted(s);
+      return;
+    }
     if (act === "repull") {
       const undo = snapshot();
       pullProdRef(s);
